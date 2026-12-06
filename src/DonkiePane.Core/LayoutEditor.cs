@@ -20,6 +20,8 @@ public static class LayoutEditor
         var repaired = false;
         if (layout.Panes is null) { layout.Panes = []; repaired = true; }
         repaired |= layout.Panes.RemoveAll(p => p is null) > 0;
+        repaired |= Upgrade(layout);
+        if (layout.Theme is null) { layout.Theme = ""; repaired = true; }
 
         foreach (var pane in layout.Panes)
         {
@@ -61,6 +63,20 @@ public static class LayoutEditor
             set(fixedValue);
             return true;
         }
+    }
+
+    /// <summary>
+    /// Zet een indeling van een oudere versie om. Tot versie 2 had elk pane een eigen transparantie, ook als je die nooit
+    /// had gekozen; een pane op de standaard (70%) volgt voortaan Instellingen → Uiterlijk. Het ziet er hetzelfde uit.
+    /// </summary>
+    /// <returns><c>true</c> als er iets omgezet is.</returns>
+    public static bool Upgrade(Layout layout)
+    {
+        if (layout.Version >= Layout.CurrentVersion) return false;
+        foreach (var pane in layout.Panes ?? [])
+            if (pane?.Opacity == Pane.DefaultOpacity) pane.Opacity = null;
+        layout.Version = Layout.CurrentVersion;
+        return true;
     }
 
     public static Pane EnsureInbox(Layout layout)

@@ -66,6 +66,7 @@ public static class LayoutTransfer
         }
         if (layout?.Panes is not { Count: > 0 } panes || panes.Any(p => p is null))
             throw new InvalidDataException(Loc.T("In dit bestand staan geen panes."));
+        LayoutEditor.Upgrade(layout); // een bestand van een oudere versie
         return layout;
     }
 
@@ -85,6 +86,8 @@ public static class LayoutTransfer
         target.RollUpOpen = imported.RollUpOpen;
         target.Appearance = imported.Appearance;
         target.CornerRadius = imported.CornerRadius;
+        target.Theme = imported.Theme ?? "";
+        target.Opacity = imported.Opacity;
         target.Rules = imported.Rules ?? [];
 
         // Een mappane uit een bestand van iemand anders mag niet zomaar naar een netwerkmap kijken: dan logt Windows

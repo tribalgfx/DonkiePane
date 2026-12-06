@@ -35,9 +35,9 @@ public sealed class PaneWindowTests
 
             var transparency = (MenuItem)window.FindName("TransparencyMenu");
             var pattern = (MenuItem)window.FindName("PatternMenuItem");
-            Assert.Equal(PaneThemes.TransparencySteps.Count, transparency.Items.Count);
+            Assert.Equal(PaneThemes.TransparencySteps.Count + 2, transparency.Items.Count); // plus "Zoals in Instellingen" en een streep
             Assert.True(pattern.IsChecked);
-            Assert.Equal("50%", ((MenuItem)transparency.Items.Cast<object>().Single(i => ((MenuItem)i).IsChecked)).Header);
+            Assert.Equal("50%", transparency.Items.OfType<MenuItem>().Single(i => i.IsChecked).Header);
 
             // Alle opties staan binnen "Thema", niet los ernaast.
             var themeMenu = (MenuItem)window.FindName("ThemeMenu");
@@ -47,11 +47,45 @@ public sealed class PaneWindowTests
 
             // Een thema kiezen wist een eigen kleur en meldt de wijziging.
             pane.CustomColor = "#2F9E6B";
-            var theme = (MenuItem)((MenuItem)window.FindName("ThemeMenu")).Items[1];
+            var theme = themeMenu.Items.OfType<MenuItem>().Single(i => i.Tag is "blauw");
             theme.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Assert.Null(pane.CustomColor);
             Assert.Equal("blauw", pane.Theme);
             Assert.Equal(1, changed);
+        });
+    }
+
+    [Fact]
+    public void The_menu_offers_the_theme_and_transparency_from_settings_and_can_go_back_to_them()
+    {
+        OnStaThread(() =>
+        {
+            var pane = new Pane { Title = "Test", Theme = "groen", Opacity = 0.5 };
+            var window = new PaneWindow(pane) { LookSettings = () => PaneStyle.Default with { Theme = "mosterd", Opacity = 0.8 } };
+            var themeMenu = (MenuItem)window.FindName("ThemeMenu");
+            var transparency = (MenuItem)window.FindName("TransparencyMenu");
+            var standardTheme = (MenuItem)window.FindName("StandardThemeMenuItem");
+            window.RefreshLook();
+            ((ContextMenu)((FrameworkElement)window.FindName("TitleBar")).ContextMenu).RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+
+            // Bovenaan staat wat Instellingen kiest, met de naam erbij; dit pane heeft een eigen keuze.
+            Assert.Same(standardTheme, themeMenu.Items[0]);
+            Assert.Equal(Loc.F("Zoals in Instellingen ({0})", Loc.T("Mosterd")), standardTheme.Header);
+            Assert.False(standardTheme.IsChecked);
+            Assert.True(themeMenu.Items.OfType<MenuItem>().Single(i => i.Tag is "groen").IsChecked);
+            var standardTransparency = (MenuItem)transparency.Items[0];
+            Assert.Equal(Loc.F("Zoals in Instellingen ({0})", "20%"), standardTransparency.Header);
+            Assert.False(standardTransparency.IsChecked);
+
+            // Terug naar de keuze uit Instellingen.
+            pane.CustomColor = "#2F9E6B";
+            standardTheme.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            standardTransparency.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.False(pane.HasOwnColors);
+            Assert.True(standardTheme.IsChecked);
+            Assert.True(((MenuItem)transparency.Items[0]).IsChecked);
+            Assert.DoesNotContain(themeMenu.Items.OfType<MenuItem>(), i => i.Tag is string && i.IsChecked);
+            Assert.DoesNotContain(transparency.Items.OfType<MenuItem>(), i => i.Tag is int && i.IsChecked);
         });
     }
 

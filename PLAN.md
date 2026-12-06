@@ -16,7 +16,7 @@ Aanpasbare vakken ("panes", naar de ruitjes van een theedoek) op het Windows-bur
 ## Eigen draai
 
 - **Ruitjesraster:** panes klikken vast op een raster; bij verslepen licht het raster op.
-- **Rustige thema's:** een effen antracietkleurige pane is de standaard (verder Blauw, Groen, Rood en Mosterd). Per pane kun je via het submenu Thema een eigen kleur en de transparantie instellen. Het theedoek-ruitpatroon blijft bestaan als keuze (Ruitpatroon), niet als standaard: te druk voor dagelijks gebruik.
+- **Rustige thema's:** een effen antracietkleurige pane is de standaard (verder Blauw, Groen, Rood en Mosterd). Thema en transparantie kies je voor alle panes in Instellingen → Uiterlijk; per pane kun je via het submenu Thema een ander thema, een eigen kleur of een andere transparantie kiezen, of terug naar "Zoals in Instellingen". Het theedoek-ruitpatroon blijft bestaan als keuze (Ruitpatroon), niet als standaard: te druk voor dagelijks gebruik.
 - **Dubbelklik op het bureaublad:** op een leeg stuk bureaublad verbergt alle panes met hun inhoud, nog een keer toont ze weer (uit te zetten in Instellingen).
 - **Eigen icoon:** in de stijl van de andere Donkie-apps (tegel met verloop, wit glyph), gemaakt met `scripts\make-icon.ps1`.
 - **Oprollen tot titelbalk:** dubbelklik op de titel.

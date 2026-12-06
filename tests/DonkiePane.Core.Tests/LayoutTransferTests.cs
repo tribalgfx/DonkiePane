@@ -83,4 +83,29 @@ public sealed class LayoutTransferTests
         Assert.Equal((false, 48d, 120), (current.SnapToGrid, current.GridSize, current.SyncSeconds));
         Assert.Equal(("nl", false, "0.3.2", "2026-11-22"), (current.Language, current.CheckForUpdates, current.NotifiedUpdateVersion, current.DueRemindersDate));
     }
+
+    [Fact]
+    public void The_theme_and_transparency_for_all_panes_come_along()
+    {
+        var original = Sample();
+        original.Theme = "mosterd";
+        original.Opacity = 0.5;
+        var current = new Layout();
+
+        LayoutTransfer.ApplyTo(current, LayoutTransfer.Parse(LayoutTransfer.Serialize(original)));
+
+        Assert.Equal(("mosterd", 0.5), (current.Theme, current.Opacity));
+    }
+
+    [Fact]
+    public void A_file_from_an_older_version_is_upgraded_when_imported()
+    {
+        var imported = LayoutTransfer.Parse("""
+            {"Version":1,"Panes":[{"Title":"A","Opacity":0.7},{"Title":"B","Opacity":0.4}]}
+            """);
+
+        Assert.Equal(Layout.CurrentVersion, imported.Version);
+        Assert.Null(imported.Panes[0].Opacity);
+        Assert.Equal(0.4, imported.Panes[1].Opacity);
+    }
 }

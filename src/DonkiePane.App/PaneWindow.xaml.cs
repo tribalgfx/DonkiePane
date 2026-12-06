@@ -9,8 +9,11 @@ using DonkiePane.Shell;
 
 namespace DonkiePane.App;
 
-/// <summary>Instellingen die voor alle panes gelden: licht of donker, hoe rond de hoeken zijn, en hoe een opgerold pane opengaat.</summary>
-public sealed record PaneStyle(bool Light, double CornerRadius, RollUpOpen RollUpOpen)
+/// <summary>
+/// Instellingen die voor alle panes gelden: licht of donker, hoe rond de hoeken zijn, hoe een opgerold pane opengaat,
+/// en het thema en de ondoorzichtigheid van panes zonder eigen keuze.
+/// </summary>
+public sealed record PaneStyle(bool Light, double CornerRadius, RollUpOpen RollUpOpen, string Theme = "", double Opacity = Pane.DefaultOpacity)
 {
     public static readonly PaneStyle Default = new(false, Layout.DefaultCornerRadius, RollUpOpen.Button);
 }
@@ -210,7 +213,7 @@ public partial class PaneWindow : Window
     public void RefreshLook()
     {
         var style = LookSettings();
-        PaneThemes.Apply(Resources, ActivePane, style.Light);
+        PaneThemes.Apply(Resources, ActivePane, style);
         _radius = Math.Clamp(double.IsFinite(style.CornerRadius) ? style.CornerRadius : Layout.DefaultCornerRadius, 0, Layout.MaxCornerRadius);
         Frame.CornerRadius = new CornerRadius(_radius);
         Backdrop.CornerRadius = new CornerRadius(_radius);
@@ -257,28 +260,43 @@ public partial class PaneWindow : Window
 
     private void BuildThemeMenu()
     {
-        // Alleen de themakleuren vernieuwen; de vaste opties eronder (eigen kleur, transparantie, patroon) blijven staan.
+        // Bovenaan "Zoals in Instellingen", dan de themakleuren; die worden vernieuwd, de vaste opties eronder (eigen
+        // kleur, transparantie, patroon) blijven staan.
+        var style = LookSettings();
+        var hasCustom = PaneThemes.TryParseColor(ActivePane.CustomColor, out _);
+        var followsTheme = string.IsNullOrEmpty(ActivePane.Theme) && !hasCustom;
+        StandardThemeMenuItem.Header = Loc.F("Zoals in Instellingen ({0})", Loc.T(PaneThemes.Get(style.Theme).Name));
+        StandardThemeMenuItem.IsChecked = followsTheme;
+
         foreach (var old in ThemeMenu.Items.OfType<MenuItem>().Where(i => i.Tag is string).ToList())
             ThemeMenu.Items.Remove(old);
-        var current = PaneThemes.Get(ActivePane.Theme).Id;
-        var hasCustom = PaneThemes.TryParseColor(ActivePane.CustomColor, out _);
-        var index = 0;
+        var current = PaneThemes.For(ActivePane, style.Theme).Id;
+        var index = ThemeMenu.Items.IndexOf(ThemeSeparator);
         foreach (var theme in PaneThemes.All)
         {
-            var item = new MenuItem { Header = Loc.T(theme.Name), IsCheckable = true, IsChecked = !hasCustom && theme.Id == current, Tag = theme.Id };
+            var item = new MenuItem { Header = Loc.T(theme.Name), IsCheckable = true, IsChecked = !hasCustom && !followsTheme && theme.Id == current, Tag = theme.Id };
             item.Click += Theme_Click;
             ThemeMenu.Items.Insert(index++, item);
         }
 
         TransparencyMenu.Items.Clear();
-        var currentPercent = (int)Math.Round((1 - ActivePane.EffectiveOpacity) * 100);
+        var standard = new MenuItem
+        {
+            Header = Loc.F("Zoals in Instellingen ({0})", $"{PaneThemes.TransparencyPercent(Pane.ClampOpacity(style.Opacity))}%"),
+            IsCheckable = true,
+            IsChecked = ActivePane.Opacity is null,
+        };
+        standard.Click += StandardTransparency_Click;
+        TransparencyMenu.Items.Add(standard);
+        TransparencyMenu.Items.Add(new Separator());
+        var currentPercent = ActivePane.Opacity is null ? (int?)null : PaneThemes.TransparencyPercent(ActivePane.EffectiveOpacity());
         foreach (var percent in PaneThemes.TransparencySteps)
         {
             var item = new MenuItem
             {
                 Header = percent == 0 ? Loc.T("0% (massief)") : $"{percent}%",
                 IsCheckable = true,
-                IsChecked = Math.Abs(percent - currentPercent) < 5,
+                IsChecked = currentPercent is { } own && Math.Abs(percent - own) < 5,
                 Tag = percent,
             };
             item.Click += Transparency_Click;
@@ -304,10 +322,18 @@ public partial class PaneWindow : Window
         LookChanged();
     }
 
+    /// <summary>Weer het thema uit Instellingen volgen (ook een eigen kleur vervalt).</summary>
+    private void StandardTheme_Click(object sender, RoutedEventArgs e)
+    {
+        ActivePane.Theme = "";
+        ActivePane.CustomColor = null;
+        LookChanged();
+    }
+
     private void PickColor_Click(object sender, RoutedEventArgs e)
     {
         var start = PaneThemes.TryParseColor(ActivePane.CustomColor, out var c) ? c
-            : (Color)ColorConverter.ConvertFromString(PaneThemes.Resolve(ActivePane).Title);
+            : (Color)ColorConverter.ConvertFromString(PaneThemes.Resolve(ActivePane, LookSettings()).Title);
         using var dialog = new System.Windows.Forms.ColorDialog
         {
             FullOpen = true,
@@ -323,7 +349,13 @@ public partial class PaneWindow : Window
     private void Transparency_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuItem { Tag: int percent }) return;
-        ActivePane.Opacity = 1 - percent / 100.0;
+        ActivePane.Opacity = PaneThemes.OpacityFor(percent);
+        LookChanged();
+    }
+
+    private void StandardTransparency_Click(object sender, RoutedEventArgs e)
+    {
+        ActivePane.Opacity = null;
         LookChanged();
     }
 
@@ -339,10 +371,10 @@ public partial class PaneWindow : Window
         LookChanged();
     }
 
+    /// <summary>Alles zoals in Instellingen → Uiterlijk: geen eigen thema, kleur of transparantie, geen patroon of matglas.</summary>
     private void ResetLook_Click(object sender, RoutedEventArgs e)
     {
-        ActivePane.CustomColor = null;
-        ActivePane.Opacity = Pane.DefaultOpacity;
+        ActivePane.FollowStandardColors();
         ActivePane.ShowPattern = false;
         ActivePane.Material = PaneMaterial.Solid;
         LookChanged();
@@ -522,7 +554,8 @@ public partial class PaneWindow : Window
     /// <summary>Titels, kleuren en welk tabblad open staat bijwerken, zonder de tabbladen opnieuw te maken.</summary>
     private void UpdateTabs()
     {
-        var light = LookSettings().Light;
+        var style = LookSettings();
+        var light = style.Light;
         foreach (var tab in TabStrip.Children.OfType<Border>())
         {
             if (tab.Tag is not Pane pane || tab.Child is not DockPanel { Children: [System.Windows.Shapes.Ellipse dot, TextBlock text] }) continue;
@@ -530,7 +563,7 @@ public partial class PaneWindow : Window
             text.Text = pane.Title;
             text.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
             text.Opacity = active ? 1 : 0.78;
-            dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(PaneThemes.Resolve(pane, light).Title));
+            dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(PaneThemes.Resolve(pane, style).Title));
             dot.Stroke = new SolidColorBrush(Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
             dot.StrokeThickness = 1;
             tab.Background = active ? new SolidColorBrush(light ? Color.FromArgb(0x24, 0, 0, 0) : Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)) : Brushes.Transparent;
@@ -611,6 +644,8 @@ public partial class PaneWindow : Window
 
     private void TitleMenu_Opened(object sender, RoutedEventArgs e)
     {
+        BuildThemeMenu(); // "Zoals in Instellingen" noemt wat daar nu staat
+
         // De panes waar dit pane een tabblad van kan worden; vers, want er kunnen er bij gekomen of weg zijn.
         MergeMenu.Items.Clear();
         foreach (var target in MergeTargets())

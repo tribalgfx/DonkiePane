@@ -53,18 +53,35 @@ public static class PaneThemes
         new("mosterd", "Mosterd", "#211C12", "#A8741A", "#FFE08A", PatternKind.Stripes, "#D9A441"),
     ];
 
-    /// <summary>De stappen in het menu: hoeveel procent doorzichtig (0 = massief).</summary>
+    /// <summary>De stappen in het menu en in Instellingen: hoeveel procent doorzichtig (0 = massief).</summary>
     public static readonly IReadOnlyList<int> TransparencySteps = [0, 10, 20, 30, 40, 50, 60, 70, 80];
 
-    public static PaneTheme Get(string? id) =>
-        All.FirstOrDefault(t => t.Id == id) ?? All.First(t => t.Id == DefaultId);
+    /// <summary>Hoeveel procent doorzichtig een ondoorzichtigheid is (0,7 → 30).</summary>
+    public static int TransparencyPercent(double opacity) => (int)Math.Round((1 - opacity) * 100);
 
-    /// <summary>Zoek uit welke kleuren dit pane krijgt.</summary>
-    /// <summary>Zoek uit welke kleuren dit pane krijgt. <paramref name="lightMode"/>: lichte panes (achtergrond licht, tekst donker).</summary>
-    public static PaneLook Resolve(Pane pane, bool lightMode = false)
+    /// <summary>De ondoorzichtigheid bij zoveel procent doorzichtig (30 → 0,7).</summary>
+    public static double OpacityFor(int transparencyPercent) => 1 - transparencyPercent / 100.0;
+
+    /// <summary>Het thema met dit ID; onbekend of leeg = <paramref name="fallback"/>, en anders het standaardthema.</summary>
+    public static PaneTheme Get(string? id, string? fallback = null) =>
+        All.FirstOrDefault(t => t.Id == id) ?? All.FirstOrDefault(t => t.Id == fallback) ?? All.First(t => t.Id == DefaultId);
+
+    /// <summary>
+    /// Het thema dat dit pane krijgt: zijn eigen, of anders dat uit Instellingen → Uiterlijk (<paramref name="standardTheme"/>).
+    /// </summary>
+    public static PaneTheme For(Pane pane, string? standardTheme) => Get(pane.Theme, standardTheme);
+
+    /// <summary>Zoek uit welke kleuren dit pane krijgt, met het standaardthema en -transparantie. <paramref name="lightMode"/>: lichte panes (achtergrond licht, tekst donker).</summary>
+    public static PaneLook Resolve(Pane pane, bool lightMode = false) => Resolve(pane, PaneStyle.Default with { Light = lightMode });
+
+    /// <summary>
+    /// Zoek uit welke kleuren dit pane krijgt. Zonder eigen thema of transparantie gelden die uit
+    /// <paramref name="style"/> (Instellingen → Uiterlijk).
+    /// </summary>
+    public static PaneLook Resolve(Pane pane, PaneStyle style)
     {
-        var look = ResolveDark(pane);
-        if (!lightMode) return look;
+        var look = ResolveDark(pane, style);
+        if (!style.Light) return look;
 
         // Licht: een heel lichte tint van de titelkleur als achtergrond; titelbalk en patroon blijven in de themakleur.
         var title = (Color)ColorConverter.ConvertFromString(look.Title);
@@ -76,11 +93,11 @@ public static class PaneThemes
         };
     }
 
-    private static PaneLook ResolveDark(Pane pane)
+    private static PaneLook ResolveDark(Pane pane, PaneStyle style)
     {
-        var theme = Get(pane.Theme);
+        var theme = For(pane, style.Theme);
         var pattern = pane.ShowPattern ? theme.Pattern : PatternKind.None;
-        var opacity = pane.EffectiveOpacity;
+        var opacity = pane.EffectiveOpacity(style.Opacity);
 
         if (!TryParseColor(pane.CustomColor, out var custom))
             return new PaneLook(theme.Base, theme.Title, "#F5F0E8", theme.Title, theme.Accent, pattern, theme.PatternColor, opacity);
@@ -99,9 +116,14 @@ public static class PaneThemes
     }
 
     /// <summary>Zet de kleuren van <paramref name="pane"/> als resources, zodat alle onderdelen ze (dynamisch) overnemen.</summary>
-    public static void Apply(ResourceDictionary resources, Pane pane, bool lightMode = false)
+    public static void Apply(ResourceDictionary resources, Pane pane, bool lightMode = false) =>
+        Apply(resources, pane, PaneStyle.Default with { Light = lightMode });
+
+    /// <inheritdoc cref="Apply(ResourceDictionary, Pane, bool)"/>
+    public static void Apply(ResourceDictionary resources, Pane pane, PaneStyle style)
     {
-        var look = Resolve(pane, lightMode);
+        var lightMode = style.Light;
+        var look = Resolve(pane, style);
         resources["PaneBackground"] = CreateBackground(look);
         resources["PaneTitleBackground"] = Solid(look.Title, Math.Min(1.0, look.Opacity + 0.08));
         resources["PaneTitleText"] = Solid(look.TitleText, 1);

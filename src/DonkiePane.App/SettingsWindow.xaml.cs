@@ -89,6 +89,11 @@ public partial class SettingsWindow : Window
         (layout.Appearance switch { AppTheme.Light => AppearanceLight, AppTheme.System => AppearanceSystem, _ => AppearanceDark }).IsChecked = true;
         CornerSlider.Value = layout.EffectiveCornerRadius;
         CornerValue.Text = $"{layout.EffectiveCornerRadius:0}";
+        BuildThemeChips();
+        TransparencySlider.Value = PaneThemes.TransparencyPercent(layout.EffectiveOpacity);
+        TransparencyValue.Text = $"{TransparencySlider.Value:0}%";
+        RefreshOwnColors();
+        Activated += (_, _) => RefreshOwnColors(); // intussen kan een pane via zijn menu een eigen thema hebben gekregen
         UpdatePreview();
         (layout.RollUpOpen switch { RollUpOpen.Hover => RollHover, RollUpOpen.Click => RollClick, _ => RollButtonOnly }).IsChecked = true;
         (layout.DimUnusedDays switch { <= 0 => DimNever, <= 30 => Dim30, <= 90 => Dim90, _ => Dim180 }).IsChecked = true;
@@ -143,14 +148,14 @@ public partial class SettingsWindow : Window
     // ---------- Voorbeeld van een pane ----------
 
     /// <summary>
-    /// Tekent het voorbeeld-pane met het standaardthema, in de gekozen kleurmodus (of <paramref name="appearance"/>
-    /// zolang je een keuze aanwijst) en met de gekozen ronde hoeken.
+    /// Tekent het voorbeeld-pane met het gekozen thema, de gekozen transparantie, kleurmodus en ronde hoeken. Zolang je
+    /// een kleurmodus of thema aanwijst, toont het die (<paramref name="appearance"/>, <paramref name="theme"/>).
     /// </summary>
-    private void UpdatePreview(AppTheme? appearance = null)
+    private void UpdatePreview(AppTheme? appearance = null, string? theme = null)
     {
         var light = PaneThemes.IsLight(appearance ?? _layout.Appearance);
-        var look = PaneThemes.Resolve(new Pane(), light);
         var radius = CornerSlider.Value;
+        var look = PaneThemes.Resolve(new Pane(), new PaneStyle(light, radius, RollUpOpen.Button, theme ?? _layout.Theme, _layout.EffectiveOpacity));
 
         PreviewPane.Background = Solid(look.Base, look.Opacity);
         PreviewPane.BorderBrush = light ? Solid("#000000", 0.12) : Solid("#FFFFFF", 0.22);
@@ -258,6 +263,95 @@ public partial class SettingsWindow : Window
         _layout.Appearance = AppearanceLight.IsChecked == true ? AppTheme.Light : AppearanceSystem.IsChecked == true ? AppTheme.System : AppTheme.Dark;
         _save();
         UpdatePreview();
+        _lookChanged?.Invoke();
+    }
+
+    // ---------- Thema en transparantie van alle panes zonder eigen keuze ----------
+
+    private void BuildThemeChips()
+    {
+        var current = PaneThemes.Get(_layout.Theme).Id;
+        foreach (var theme in PaneThemes.All)
+        {
+            var swatch = new Border
+            {
+                Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 7, 0),
+                Background = Solid(theme.Title, 1), BorderBrush = Solid("#FFFFFF", 0.4), BorderThickness = new Thickness(1),
+            };
+            var chip = new RadioButton
+            {
+                Style = (Style)FindResource("Chip"),
+                Padding = new Thickness(8, 5, 9, 5), // iets smaller dan de andere keuzes: dan passen alle thema's op één rij
+                GroupName = "Theme",
+                Tag = theme.Id,
+                IsChecked = theme.Id == current,
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { swatch, new TextBlock { Text = Loc.T(theme.Name) } } },
+            };
+            System.Windows.Automation.AutomationProperties.SetName(chip, Loc.T(theme.Name));
+            chip.Checked += Theme_Checked;
+            chip.MouseEnter += Theme_Preview;
+            chip.GotKeyboardFocus += Theme_Preview;
+            chip.MouseLeave += Theme_PreviewEnd;
+            chip.LostKeyboardFocus += Theme_PreviewEnd;
+            ThemeChips.Children.Add(chip);
+        }
+    }
+
+    private void Theme_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string id }) return;
+        _layout.Theme = id;
+        _save();
+        UpdatePreview();
+        _lookChanged?.Invoke();
+    }
+
+    /// <summary>Een thema aanwijzen (of er met Tab op komen) toont het in het voorbeeld.</summary>
+    private void Theme_Preview(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string id }) return;
+        UpdatePreview(theme: id);
+    }
+
+    private void Theme_PreviewEnd(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        UpdatePreview();
+    }
+
+    private void TransparencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        var percent = (int)Math.Round(TransparencySlider.Value);
+        _layout.Opacity = PaneThemes.OpacityFor(percent);
+        TransparencyValue.Text = $"{percent}%";
+        UpdatePreview();
+        _save();
+        _lookChanged?.Invoke();
+    }
+
+    /// <summary>Laat zien hoeveel panes een eigen thema, kleur of transparantie hebben (en dus niet meedoen).</summary>
+    private void RefreshOwnColors()
+    {
+        var count = _layout.Panes.Count(p => p.HasOwnColors);
+        OwnColorsPanel.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OwnColorsText.Text = count == 1
+            ? Loc.T("1 pane heeft een eigen thema, kleur of transparantie en verandert niet mee.")
+            : Loc.F("{0} panes hebben een eigen thema, kleur of transparantie en veranderen niet mee.", count);
+    }
+
+    private void FollowStandard_Click(object sender, RoutedEventArgs e)
+    {
+        var panes = _layout.Panes.Where(p => p.HasOwnColors).ToList();
+        if (panes.Count == 0) return;
+        var answer = MessageBox.Show(this,
+            Loc.F("Panes met een eigen thema, kleur of transparantie ({0}) krijgen het thema en de transparantie die hier staan; hun eigen keuze vervalt. Ruitpatroon en matglas blijven zoals ze zijn. Doorgaan?", panes.Count),
+            "DonkiePane", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
+
+        foreach (var pane in panes) pane.FollowStandardColors();
+        _save();
+        RefreshOwnColors();
         _lookChanged?.Invoke();
     }
 

@@ -83,7 +83,10 @@ public sealed class Pane
     public int? HomeY { get; set; }
     public string? HomeMonitor { get; set; }
 
-    /// <summary>Naam van het thema (zie de themalijst in de app); onbekend = standaard.</summary>
+    /// <summary>
+    /// Naam van het thema (zie de themalijst in de app). Leeg = het thema uit Instellingen → Uiterlijk
+    /// (<see cref="Layout.Theme"/>); onbekend = standaard.
+    /// </summary>
     public string Theme { get; set; } = "";
 
     /// <summary>Eigen kleur ("#RRGGBB") die het thema vervangt; <c>null</c> = kleur van het thema.</summary>
@@ -92,11 +95,32 @@ public sealed class Pane
     public const double DefaultOpacity = 0.7;
     public const double MinOpacity = 0.2;
 
-    /// <summary>Hoe ondoorzichtig de achtergrond is (1 = massief, 0,2 = erg doorzichtig). De tekst blijft altijd helder.</summary>
-    public double Opacity { get; set; } = DefaultOpacity;
+    /// <summary>
+    /// Hoe ondoorzichtig de achtergrond is (1 = massief, 0,2 = erg doorzichtig). De tekst blijft altijd helder.
+    /// <c>null</c> = de transparantie uit Instellingen → Uiterlijk (<see cref="Layout.Opacity"/>). Dan staat hij niet
+    /// in het bestand, zodat een oudere versie van DonkiePane het nog kan lezen.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? Opacity { get; set; }
 
-    /// <summary><see cref="Opacity"/> binnen de grenzen (een kapot of handmatig aangepast bestand mag niets onleesbaar maken).</summary>
-    public double EffectiveOpacity => double.IsNaN(Opacity) ? DefaultOpacity : Math.Clamp(Opacity, MinOpacity, 1.0);
+    /// <summary>
+    /// De ondoorzichtigheid van dit pane, of <paramref name="standard"/> als het pane geen eigen keuze heeft; altijd
+    /// binnen de grenzen (een kapot of handmatig aangepast bestand mag niets onleesbaar maken).
+    /// </summary>
+    public double EffectiveOpacity(double standard = DefaultOpacity) => ClampOpacity(Opacity ?? standard);
+
+    public static double ClampOpacity(double opacity) => double.IsNaN(opacity) ? DefaultOpacity : Math.Clamp(opacity, MinOpacity, 1.0);
+
+    /// <summary>Dit pane heeft een eigen thema, kleur of transparantie en volgt Instellingen → Uiterlijk daarin niet.</summary>
+    public bool HasOwnColors => !string.IsNullOrEmpty(Theme) || !string.IsNullOrEmpty(CustomColor) || Opacity is not null;
+
+    /// <summary>Thema, kleur en transparantie weer laten volgen wat in Instellingen → Uiterlijk staat.</summary>
+    public void FollowStandardColors()
+    {
+        Theme = "";
+        CustomColor = null;
+        Opacity = null;
+    }
 
     /// <summary>Toon het ruitpatroon van het thema. Standaard uit: rustig en zakelijk.</summary>
     public bool ShowPattern { get; set; }

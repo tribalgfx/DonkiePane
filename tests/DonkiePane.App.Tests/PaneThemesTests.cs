@@ -97,4 +97,42 @@ public sealed class PaneThemesTests
         Assert.Equal(PaneThemes.DefaultId, PaneThemes.Get("bestaat-niet").Id);
         Assert.Equal("klassiek-rood", PaneThemes.Get("klassiek-rood").Id); // bestaande panes houden hun thema
     }
+
+    private static readonly PaneStyle Mustard30 = PaneStyle.Default with { Theme = "mosterd", Opacity = 0.7 };
+
+    [Fact]
+    public void A_pane_without_its_own_choice_gets_the_theme_and_transparency_from_settings()
+    {
+        var look = PaneThemes.Resolve(new Pane(), PaneStyle.Default with { Theme = "mosterd", Opacity = 0.4 });
+
+        Assert.Equal(PaneThemes.Get("mosterd").Title, look.Title);
+        Assert.Equal(0.4, look.Opacity);
+    }
+
+    [Fact]
+    public void A_pane_with_its_own_theme_or_transparency_keeps_it()
+    {
+        var look = PaneThemes.Resolve(new Pane { Theme = "groen", Opacity = 0.9 }, Mustard30);
+
+        Assert.Equal(PaneThemes.Get("groen").Title, look.Title);
+        Assert.Equal(0.9, look.Opacity);
+        Assert.Equal("#2F9E6B", PaneThemes.Resolve(new Pane { CustomColor = "#2F9E6B" }, Mustard30).Title);
+    }
+
+    [Fact]
+    public void An_unknown_theme_of_a_pane_falls_back_to_the_theme_from_settings()
+    {
+        Assert.Equal(PaneThemes.Get("mosterd").Title, PaneThemes.Resolve(new Pane { Theme = "bestaat-niet" }, Mustard30).Title);
+        Assert.Equal(PaneThemes.Get(PaneThemes.DefaultId).Title, PaneThemes.Resolve(new Pane(), PaneStyle.Default with { Theme = "weg" }).Title);
+    }
+
+    [Theory]
+    [InlineData(0, 1.0)]
+    [InlineData(30, 0.7)]
+    [InlineData(80, 0.2)]
+    public void Transparency_percent_and_opacity_are_each_others_opposite(int percent, double opacity)
+    {
+        Assert.Equal(opacity, PaneThemes.OpacityFor(percent), 6);
+        Assert.Equal(percent, PaneThemes.TransparencyPercent(opacity));
+    }
 }

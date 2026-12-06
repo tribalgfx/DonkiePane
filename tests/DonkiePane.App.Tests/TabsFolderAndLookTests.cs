@@ -57,7 +57,7 @@ public sealed class TabsFolderAndLookTests : TempData
             Assert.Same(a, window.Pane); // plek en grootte blijven van het venster-pane
 
             // Het menu gaat over het open tabblad.
-            Click((MenuItem)((MenuItem)window.FindName("ThemeMenu")).Items[0]);
+            Click(((MenuItem)window.FindName("ThemeMenu")).Items.OfType<MenuItem>().Single(i => i.Tag is "antraciet"));
             Assert.Equal("antraciet", b.Theme);
             Assert.Equal("", a.Theme);
 

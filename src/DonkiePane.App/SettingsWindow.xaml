@@ -162,6 +162,7 @@
         <!-- Keuze uit een paar opties: de gekozen optie licht op in de accentkleur. -->
         <Style x:Key="Chip" TargetType="RadioButton">
             <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="11,5" />
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -169,7 +170,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Box" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
-                                CornerRadius="4" Padding="11,5">
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -455,6 +456,40 @@
                         </StackPanel>
                     </Border>
 
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Thema'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <!-- Een keuze per thema, met een vakje in de kleur van de titelbalk (zie BuildThemeChips). -->
+                            <WrapPanel x:Name="ThemeChips" Margin="14,11,14,5" />
+                            <Border Style="{StaticResource Line}" />
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{l:T 'Transparantie'}" />
+                                <Slider x:Name="TransparencySlider" Grid.Column="1" Minimum="0" Maximum="80" VerticalAlignment="Center"
+                                        TickFrequency="10" IsSnapToTickEnabled="True" SmallChange="10" LargeChange="20"
+                                        ValueChanged="TransparencySlider_ValueChanged" />
+                                <TextBlock x:Name="TransparencyValue" Grid.Column="2" Style="{StaticResource Value}" />
+                            </Grid>
+                            <!-- Alleen als er panes zijn met een eigen thema, kleur of transparantie. -->
+                            <StackPanel x:Name="OwnColorsPanel" Visibility="Collapsed">
+                                <Border Style="{StaticResource Line}" />
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="OwnColorsText" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Style="{StaticResource Action}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                            Click="FollowStandard_Click" Content="{l:T 'Gelijktrekken…'}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                     <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Vorm'}" />
                     <Border Style="{StaticResource CardBox}">
                         <Grid Style="{StaticResource Row}">
@@ -472,7 +507,7 @@
                     </Border>
 
                     <TextBlock Style="{StaticResource Hint}" Margin="2,12,0,0"
-                               Text="{l:T 'Kleur, transparantie en matglas kies je per pane: rechtsklik op de titelbalk → Thema.'}" />
+                               Text="{l:T 'Eén pane een ander thema, een eigen kleur, ruitpatroon of matglas geven: rechtsklik op de titelbalk → Thema.'}" />
                 </StackPanel>
 
                 <!-- Panes -->

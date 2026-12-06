@@ -60,7 +60,10 @@
                             <MenuItem x:Name="SortMenu" Header="{l:T 'Sorteren op'}" />
                             <MenuItem x:Name="ChooseFolderMenuItem" Header="{l:T 'Andere map kiezen…'}" Click="ChooseFolder_Click" />
                             <MenuItem x:Name="ThemeMenu" Header="{l:T 'Thema'}">
-                                <!-- De themakleuren komen hier bovenin (zie BuildThemeMenu). -->
+                                <!-- "Zoals in Instellingen (…)": de naam van dat thema zet BuildThemeMenu erin. -->
+                                <MenuItem x:Name="StandardThemeMenuItem" IsCheckable="True" Click="StandardTheme_Click" />
+                                <Separator />
+                                <!-- De themakleuren komen hier (zie BuildThemeMenu). -->
                                 <Separator x:Name="ThemeSeparator" />
                                 <MenuItem Header="{l:T 'Eigen kleur kiezen…'}" Click="PickColor_Click" />
                                 <MenuItem x:Name="TransparencyMenu" Header="{l:T 'Transparantie'}" />

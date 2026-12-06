@@ -167,6 +167,68 @@ public sealed class SettingsWindowTests : TempData
         });
     }
 
+    [Fact]
+    public void Theme_and_transparency_for_all_panes_are_chosen_under_appearance()
+    {
+        OnStaThread(() =>
+        {
+            EnsureApplicationWithCheckBoxStyle();
+            using var host = NewHost();
+            var saved = 0;
+            var looks = 0;
+            var layout = new Layout { Theme = "blauw", Opacity = 0.6, Panes = [new Pane(), new Pane { Theme = "groen" }] };
+            var window = new SettingsWindow(layout, () => saved++, () => { }, host, lookChanged: () => looks++);
+            var chips = ((WrapPanel)window.FindName("ThemeChips")).Children.Cast<RadioButton>().ToList();
+            var slider = (Slider)window.FindName("TransparencySlider");
+            var preview = (Border)window.FindName("PreviewPane");
+
+            // Het venster toont wat er staat, zonder iets te bewaren.
+            Assert.Equal(PaneThemes.All.Select(t => t.Id), chips.Select(c => (string)c.Tag));
+            Assert.Equal(["blauw"], chips.Where(c => c.IsChecked == true).Select(c => (string)c.Tag));
+            Assert.Equal(40, slider.Value);
+            Assert.Equal("40%", ((TextBlock)window.FindName("TransparencyValue")).Text);
+            Assert.Equal(Math.Round(0.6 * 255), ((SolidColorBrush)preview.Background).Color.A);
+            Assert.Equal((0, 0), (saved, looks));
+
+            // Een thema kiezen geldt voor de panes en het voorbeeld.
+            var mustard = chips.Single(c => (string)c.Tag == "mosterd");
+            mustard.IsChecked = true;
+            Assert.Equal("mosterd", layout.Theme);
+            Assert.Equal(1, looks);
+            var title = ((SolidColorBrush)((Border)window.FindName("PreviewTitleBar")).Background).Color;
+            Assert.True(PaneThemes.TryParseColor(PaneThemes.Get("mosterd").Title, out var expected));
+            Assert.Equal((expected.R, expected.G, expected.B), (title.R, title.G, title.B));
+
+            // De schuif zet de transparantie.
+            slider.Value = 10;
+            Assert.Equal(0.9, layout.Opacity, 6);
+            Assert.Equal("10%", ((TextBlock)window.FindName("TransparencyValue")).Text);
+            Assert.Equal(Math.Round(0.9 * 255), ((SolidColorBrush)preview.Background).Color.A);
+            Assert.Equal(2, looks);
+            Assert.True(saved >= 2);
+        });
+    }
+
+    [Fact]
+    public void Panes_with_their_own_colors_are_counted()
+    {
+        OnStaThread(() =>
+        {
+            EnsureApplicationWithCheckBoxStyle();
+            using var host = NewHost();
+            var layout = new Layout { Panes = [new Pane(), new Pane { Theme = "groen" }, new Pane { Opacity = 0.5 }] };
+            var window = new SettingsWindow(layout, () => { }, () => { }, host);
+            var panel = (FrameworkElement)window.FindName("OwnColorsPanel");
+
+            Assert.Equal(Visibility.Visible, panel.Visibility);
+            Assert.Equal(Loc.F("{0} panes hebben een eigen thema, kleur of transparantie en veranderen niet mee.", 2),
+                ((TextBlock)window.FindName("OwnColorsText")).Text);
+
+            var plain = new SettingsWindow(new Layout { Panes = [new Pane()] }, () => { }, () => { }, host);
+            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)plain.FindName("OwnColorsPanel")).Visibility);
+        });
+    }
+
     /// <summary>
     /// Alleen om te bekijken: met omgevingsvariabele <c>DONKIEPANE_RENDER_DIR</c> komt er van elk onderdeel een PNG in
     /// die map (buiten beeld getekend, dus zonder iets op het scherm te tonen).
@@ -179,7 +241,8 @@ public sealed class SettingsWindowTests : TempData
             EnsureApplicationWithCheckBoxStyle();
             if (Environment.GetEnvironmentVariable("DONKIEPANE_RENDER_LANG") is { Length: > 0 } language) Loc.Use(language);
             using var host = NewHost();
-            var layout = new Layout { SnapToGrid = false, CornerRadius = 12, Appearance = AppTheme.Light };
+            var layout = new Layout { SnapToGrid = false, CornerRadius = 12, Appearance = AppTheme.Light, Theme = "blauw", Opacity = 0.8 };
+            layout.Panes.Add(new Pane { Theme = "groen" }); // zodat de melding over panes met een eigen thema te zien is
             layout.Rules.Add(new FileRule { Kind = RuleKind.Extension, Value = "pdf" });
             var window = new SettingsWindow(layout, () => { }, () => { }, host);
             var nav = (ListBox)window.FindName("Nav");

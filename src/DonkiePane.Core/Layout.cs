@@ -3,7 +3,13 @@ namespace DonkiePane.Core;
 /// <summary>Alle panes op het bureaublad plus instellingen; dit wordt als geheel opgeslagen.</summary>
 public sealed class Layout
 {
-    public int Version { get; set; } = 1;
+    /// <summary>
+    /// Versie van het bestand. 2: panes zonder eigen transparantie volgen <see cref="Opacity"/> (zie
+    /// <see cref="LayoutEditor.Upgrade"/>).
+    /// </summary>
+    public int Version { get; set; } = CurrentVersion;
+
+    public const int CurrentVersion = 2;
     public List<Pane> Panes { get; set; } = [];
 
     /// <summary>Verberg de eigen iconen van Windows zodat alleen de panes ze tonen.</summary>
@@ -72,6 +78,18 @@ public sealed class Layout
 
     /// <summary><see cref="CornerRadius"/> binnen de grenzen.</summary>
     public double EffectiveCornerRadius => double.IsFinite(CornerRadius) ? Math.Clamp(CornerRadius, 0, MaxCornerRadius) : DefaultCornerRadius;
+
+    /// <summary>
+    /// Het thema van elk pane zonder eigen thema (zie de themalijst in de app); leeg of onbekend = het standaardthema.
+    /// Een pane kiest via zijn menu een ander thema (<see cref="Pane.Theme"/>).
+    /// </summary>
+    public string Theme { get; set; } = "";
+
+    /// <summary>Hoe ondoorzichtig elk pane zonder eigen transparantie is (zie <see cref="Pane.Opacity"/>).</summary>
+    public double Opacity { get; set; } = Pane.DefaultOpacity;
+
+    /// <summary><see cref="Opacity"/> binnen de grenzen.</summary>
+    public double EffectiveOpacity => Pane.ClampOpacity(Opacity);
 
     /// <summary>
     /// Bureaubladiconen die je zo veel dagen niet via een pane hebt geopend en die zo lang niet gewijzigd zijn, worden

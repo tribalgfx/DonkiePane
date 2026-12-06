@@ -533,9 +533,9 @@ public partial class App : Application
     // ---------- Uiterlijk voor alle panes ----------
 
     private PaneStyle CurrentPaneStyle() =>
-        new(PaneThemes.IsLight(_layout.Appearance), _layout.EffectiveCornerRadius, _layout.RollUpOpen);
+        new(PaneThemes.IsLight(_layout.Appearance), _layout.EffectiveCornerRadius, _layout.RollUpOpen, _layout.Theme, _layout.EffectiveOpacity);
 
-    /// <summary>Licht/donker, hoeken of oprollen is veranderd: alle panes opnieuw tekenen.</summary>
+    /// <summary>Licht/donker, thema, transparantie, hoeken of oprollen is veranderd: alle panes opnieuw tekenen.</summary>
     private void RefreshAllLooks()
     {
         foreach (var window in _windows.Where(w => !w.IsClosed)) window.RefreshLook();
