@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using DonkiePane.Core;
 using DonkiePane.Shell;
 using DonkiePane.Tasks.Plugins;
@@ -47,6 +48,10 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         // Nooit hoger dan het scherm; wat er niet in past, scrolt.
         MaxHeight = SystemParameters.WorkArea.Height - 40;
+        // Gekozen onderdeel, schakelaars en schuiven in de accentkleur van Windows, net als de panes.
+        var accent = PaneThemes.SystemAccent(lighter: true);
+        Resources["Accent"] = new SolidColorBrush(accent);
+        Resources["AccentSoft"] = new SolidColorBrush(Color.FromArgb(0x4D, accent.R, accent.G, accent.B));
         _layout = layout;
         _save = save;
         _bringPanes = bringPanes;
@@ -75,7 +80,7 @@ public partial class SettingsWindow : Window
         DoubleClickBox.IsChecked = layout.HideOnDesktopDoubleClick;
         GridSlider.Value = layout.GridSize;
         GridValue.Text = $"{layout.GridSize:0}";
-        GridSlider.IsEnabled = layout.SnapToGrid;
+        GridSizeRow.IsEnabled = layout.SnapToGrid;
         SyncSlider.Value = layout.SyncInterval.TotalSeconds;
         SyncValue.Text = FormatSeconds(layout.SyncInterval.TotalSeconds);
         RefreshAutoStart();
@@ -84,6 +89,7 @@ public partial class SettingsWindow : Window
         (layout.Appearance switch { AppTheme.Light => AppearanceLight, AppTheme.System => AppearanceSystem, _ => AppearanceDark }).IsChecked = true;
         CornerSlider.Value = layout.EffectiveCornerRadius;
         CornerValue.Text = $"{layout.EffectiveCornerRadius:0}";
+        UpdatePreview();
         (layout.RollUpOpen switch { RollUpOpen.Hover => RollHover, RollUpOpen.Click => RollClick, _ => RollButtonOnly }).IsChecked = true;
         (layout.DimUnusedDays switch { <= 0 => DimNever, <= 30 => Dim30, <= 90 => Dim90, _ => Dim180 }).IsChecked = true;
         // Opnieuw instellen laat meteen zien of de sneltoets werkt (of al door iets anders gebruikt wordt).
@@ -92,7 +98,93 @@ public partial class SettingsWindow : Window
         DataPath.Text = Path.GetDirectoryName(LayoutStore.DefaultPath);
         VersionText.Text = "DonkiePane " + (Assembly.GetEntryAssembly()?
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "");
+        Nav.SelectedIndex = Math.Clamp(s_lastPage, 0, Nav.Items.Count - 1);
+        Nav.PreviewKeyDown += Nav_PreviewKeyDown;
+        Loaded += (_, _) => (Nav.ItemContainerGenerator.ContainerFromIndex(Nav.SelectedIndex) as ListBoxItem)?.Focus();
         _loading = false;
+    }
+
+    // ---------- Zijbalk ----------
+
+    /// <summary>Het onderdeel dat open stond, zodat het venster daar de volgende keer weer opent (zolang de app draait).</summary>
+    private static int s_lastPage;
+
+    private StackPanel[] Pages => [PageLook, PagePanes, PageDesktop, PageRules, PageTasks, PageGeneral];
+
+    /// <summary>Rechts alleen het gekozen onderdeel tonen.</summary>
+    private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Nav.SelectedIndex < 0) return;
+        var pages = Pages;
+        for (var i = 0; i < pages.Length; i++)
+            pages[i].Visibility = i == Nav.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
+        PageScroll.ScrollToTop();
+        s_lastPage = Nav.SelectedIndex;
+    }
+
+    /// <summary>Pijltjes lopen rond: onder het laatste onderdeel komt weer het eerste.</summary>
+    private void Nav_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var last = Nav.Items.Count - 1;
+        int? next = e.Key switch
+        {
+            Key.Down when Nav.SelectedIndex == last => 0,
+            Key.Up when Nav.SelectedIndex == 0 => last,
+            Key.Home => 0,
+            Key.End => last,
+            _ => null,
+        };
+        if (next is not { } index) return;
+        e.Handled = true;
+        Nav.SelectedIndex = index;
+        (Nav.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem)?.Focus();
+    }
+
+    // ---------- Voorbeeld van een pane ----------
+
+    /// <summary>
+    /// Tekent het voorbeeld-pane met het standaardthema, in de gekozen kleurmodus (of <paramref name="appearance"/>
+    /// zolang je een keuze aanwijst) en met de gekozen ronde hoeken.
+    /// </summary>
+    private void UpdatePreview(AppTheme? appearance = null)
+    {
+        var light = PaneThemes.IsLight(appearance ?? _layout.Appearance);
+        var look = PaneThemes.Resolve(new Pane(), light);
+        var radius = CornerSlider.Value;
+
+        PreviewPane.Background = Solid(look.Base, look.Opacity);
+        PreviewPane.BorderBrush = light ? Solid("#000000", 0.12) : Solid("#FFFFFF", 0.22);
+        PreviewPane.CornerRadius = new CornerRadius(radius);
+        // De titelbalk volgt de bovenhoeken, iets kleiner dan de rand eromheen.
+        var inner = Math.Max(0, radius - 1);
+        PreviewTitleBar.CornerRadius = new CornerRadius(inner, inner, 0, 0);
+        PreviewTitleBar.Background = Solid(look.Title, Math.Min(1.0, look.Opacity + 0.08));
+        PreviewTitle.Foreground = PreviewRoll.Foreground = Solid(look.TitleText, 1);
+        var ink = Solid(light ? "#1B1C1E" : "#F5F3EF", 1);
+        PreviewName1.Foreground = PreviewName2.Foreground = PreviewName3.Foreground = ink;
+    }
+
+    private static SolidColorBrush Solid(string hex, double opacity)
+    {
+        var color = (Color)ColorConverter.ConvertFromString(hex);
+        color.A = (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255);
+        return new SolidColorBrush(color);
+    }
+
+    private AppTheme AppearanceOf(object sender) =>
+        sender == AppearanceLight ? AppTheme.Light : sender == AppearanceSystem ? AppTheme.System : AppTheme.Dark;
+
+    /// <summary>Een kleurmodus aanwijzen (of er met Tab op komen) toont hem in het voorbeeld.</summary>
+    private void Appearance_Preview(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        UpdatePreview(AppearanceOf(sender));
+    }
+
+    private void Appearance_PreviewEnd(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        UpdatePreview();
     }
 
     private void Language_Checked(object sender, RoutedEventArgs e)
@@ -146,7 +238,7 @@ public partial class SettingsWindow : Window
     private void Snap_Click(object sender, RoutedEventArgs e)
     {
         _layout.SnapToGrid = SnapBox.IsChecked == true;
-        GridSlider.IsEnabled = _layout.SnapToGrid;
+        GridSizeRow.IsEnabled = _layout.SnapToGrid; // rastergrootte gedimd als er niet wordt vastgeklikt
         _save();
     }
 
@@ -165,6 +257,7 @@ public partial class SettingsWindow : Window
         if (_loading) return;
         _layout.Appearance = AppearanceLight.IsChecked == true ? AppTheme.Light : AppearanceSystem.IsChecked == true ? AppTheme.System : AppTheme.Dark;
         _save();
+        UpdatePreview();
         _lookChanged?.Invoke();
     }
 
@@ -173,6 +266,7 @@ public partial class SettingsWindow : Window
         if (_loading) return;
         _layout.CornerRadius = CornerSlider.Value;
         CornerValue.Text = $"{CornerSlider.Value:0}";
+        UpdatePreview();
         _save();
         _lookChanged?.Invoke();
     }
@@ -335,7 +429,6 @@ public partial class SettingsWindow : Window
 
     private void SyncSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        // Eerst deze controle: het schuifje vuurt al tijdens het opbouwen van het venster, als de rest er nog niet is.
         // Eerst deze controle: het schuifje vuurt al tijdens het opbouwen van het venster, als de rest er nog niet is.
         if (_loading) return;
         SyncValue.Text = FormatSeconds(SyncSlider.Value);

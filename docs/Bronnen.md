@@ -3,7 +3,7 @@
 [English](Sources.md) · **Nederlands**
 
 DonkiePane is één algemene app. Een takenpane haalt zijn taken uit een **bron**. Lokale taken zijn altijd
-beschikbaar en staan alleen op deze pc. Alle andere bronnen voeg je zelf toe in **Instellingen → Takenbronnen**.
+beschikbaar en staan alleen op deze pc. Alle andere bronnen voeg je zelf toe in **Instellingen → Taken → Takenbronnen**.
 Er is geen enkele bron ingebouwd en er staat geen enkel adres of voorbeeld van iemands eigen dashboard in de app.
 
 Alles wat je instelt, staat per gebruiker op die ene pc in `%APPDATA%\DonkiePane`: `sources.json` (de
@@ -67,7 +67,7 @@ betaalaccount (voor zover ik heb kunnen nagaan; Google vraagt er bij het aanzett
      *Testing* staan, dan verlopen de inlogtokens volgens Google na 7 dagen en moet je elke week opnieuw inloggen.
 3. Voeg bij **Data Access** alleen het recht `https://www.googleapis.com/auth/tasks` toe.
 4. Maak bij **Clients** een client van het type **Desktop app** en bewaar het client-ID en het secret.
-5. In DonkiePane: **Instellingen → Takenbronnen → Toevoegen → Google Taken**, vul client-ID en secret in en kies
+5. In DonkiePane: **Instellingen → Taken → Takenbronnen → Toevoegen → Google Taken**, vul client-ID en secret in en kies
    **Inloggen bij Google**. Je wachtwoord vul je alleen bij Google zelf in, in je browser.
 
 Een Workspace-beheerder kan externe apps blokkeren. Krijg je een melding met `403`, vraag de beheerder dan de
@@ -76,7 +76,7 @@ client toe te staan (Admin-console → Beveiliging → API-controles).
 ## Home Assistant instellen
 
 1. Maak in Home Assistant een **lang-levend toegangstoken**: je profiel, tabblad **Beveiliging**, onderaan.
-2. In DonkiePane: **Instellingen → Takenbronnen → Toevoegen → Home Assistant (to-do lijsten)**.
+2. In DonkiePane: **Instellingen → Taken → Takenbronnen → Toevoegen → Home Assistant (to-do lijsten)**.
 3. Vul het adres in (bijvoorbeeld `https://ha.voorbeeld.nl`) en plak het token.
 4. Draait je Home Assistant op je eigen netwerk **zonder https** (de standaard is `http://…:8123`), zet dan **Onversleutelde
    verbinding (http) toestaan** aan. Het token gaat dan onversleuteld over je netwerk: doe dit alleen voor een adres binnen je
@@ -91,7 +91,7 @@ niets kost. Een deadline wissen stuurt `due_date: null`; of Home Assistant dat a
 ## Synchroniseren en offline werken
 
 - **Van andere apparaten naar DonkiePane:** DonkiePane kijkt elke 60 seconden of er iets veranderd is. Dat stel je in bij
-  **Instellingen → Synchronisatie** (15 seconden tot 5 minuten) en het geldt direct. Met de knop **↻** naast het invoervak
+  **Instellingen → Taken → Synchronisatie** (15 seconden tot 5 minuten) en het geldt direct. Met de knop **↻** naast het invoervak
   van een pane kijk je meteen.
 - **Van DonkiePane naar de bron:** direct.
 - **Geen verbinding of een haperende bron:** je ziet de laatst bekende taken met een melding. Dat geldt ook bij een
@@ -120,7 +120,7 @@ vertaling erbij in `src/DonkiePane.Core/Localization/en.json`.
 
 **Veiligheid:** een plug-in is gewone code en draait met jouw rechten. Zet er alleen in wat je vertrouwt. DonkiePane
 laadt nooit iets van internet en nooit uit een andere map. Een nieuwe of veranderde plug-in in
-`%APPDATA%\DonkiePane\plugins` wordt pas geladen als je hem toestaat: je krijgt een melding, en in Instellingen →
+`%APPDATA%\DonkiePane\plugins` wordt pas geladen als je hem toestaat: je krijgt een melding, en in Instellingen → Taken →
 Takenbronnen staat de knop **Plug-ins toestaan…** (DonkiePane start daarna opnieuw). Elk programma dat als jou draait,
 kan in die map schrijven; zo loopt daar niets ongemerkt mee. Een kapotte of ontbrekende plug-in wordt gemeld in
 Instellingen; de app gaat gewoon door.

@@ -3,7 +3,7 @@
 **English** · [Nederlands](Bronnen.md)
 
 DonkiePane is one general app. A task pane gets its tasks from a **source**. Local tasks are always available and
-live only on this PC. You add every other source yourself in **Settings → Task sources**. No source is built in,
+live only on this PC. You add every other source yourself in **Settings → Tasks → Task sources**. No source is built in,
 and the app contains no address or example of anyone's own dashboard.
 
 Everything you set up is stored per user on that one PC in `%APPDATA%\DonkiePane`: `sources.json` (the
@@ -67,7 +67,7 @@ account (as far as I could check; Google doesn't ask for one when you turn on th
      *Testing*, Google says the sign-in tokens expire after 7 days and you have to sign in again every week.
 3. Under **Data Access**, add only the scope `https://www.googleapis.com/auth/tasks`.
 4. Under **Clients**, create a client of type **Desktop app** and keep the client ID and secret.
-5. In DonkiePane: **Settings → Task sources → Add → Google Tasks**, fill in the client ID and secret and choose
+5. In DonkiePane: **Settings → Tasks → Task sources → Add → Google Tasks**, fill in the client ID and secret and choose
    **Sign in to Google**. You only enter your password at Google itself, in your browser.
 
 A Workspace administrator can block external apps. If you get a message with `403`, ask the administrator to allow
@@ -76,7 +76,7 @@ the client (Admin console → Security → API controls).
 ## Setting up Home Assistant
 
 1. In Home Assistant, create a **long-lived access token**: your profile, **Security** tab, at the bottom.
-2. In DonkiePane: **Settings → Task sources → Add → Home Assistant (to-do lists)**.
+2. In DonkiePane: **Settings → Tasks → Task sources → Add → Home Assistant (to-do lists)**.
 3. Fill in the address (for example `https://ha.example.com`) and paste the token.
 4. If your Home Assistant runs on your own network **without https** (the default is `http://…:8123`), turn on **Allow
    unencrypted connection (http)**. The token then travels over your network unencrypted: only do this for an address
@@ -91,7 +91,7 @@ network. Clearing a due date sends `due_date: null`; whether Home Assistant acce
 ## Syncing and working offline
 
 - **From other devices to DonkiePane:** DonkiePane checks every 60 seconds whether something changed. You set this in
-  **Settings → Synchronization** (15 seconds to 5 minutes) and it applies right away. The **↻** button next to a pane's
+  **Settings → Tasks → Synchronization** (15 seconds to 5 minutes) and it applies right away. The **↻** button next to a pane's
   input box checks immediately.
 - **From DonkiePane to the source:** right away.
 - **No connection or a struggling source:** you see the last known tasks with a message. That also applies to a server
@@ -121,7 +121,7 @@ needs no screens or storage of its own. Texts shown to users go through `Loc.T("
 
 **Security:** a plug-in is ordinary code and runs with your rights. Only put in what you trust. DonkiePane never
 loads anything from the internet or from any other folder. A new or changed plug-in in `%APPDATA%\DonkiePane\plugins`
-is not loaded until you allow it: you get a notification, and Settings → Task sources has an **Allow plug-ins…** button
+is not loaded until you allow it: you get a notification, and Settings → Tasks → Task sources has an **Allow plug-ins…** button
 (DonkiePane restarts afterwards). Any program running as you can write to that folder, so this way nothing runs there
 unnoticed. A broken or missing plug-in is reported in Settings; the
 app carries on.

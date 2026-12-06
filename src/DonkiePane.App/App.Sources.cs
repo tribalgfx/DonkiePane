@@ -37,14 +37,14 @@ public partial class App
 
     /// <summary>
     /// Na het starten: staan er nieuwe of veranderde plug-ins in je eigen plug-inmap, dan zijn die niet geladen. Eén
-    /// melding; toestaan gaat in Instellingen → Takenbronnen.
+    /// melding; toestaan gaat in Instellingen → Taken → Takenbronnen.
     /// </summary>
     private void NotifyPendingPlugins()
     {
         if (_sources.Plugins.Pending.Count == 0 || _trayIcon is null) return;
         _balloonClicked = ShowSettings;
         _trayIcon.ShowBalloonTip(15_000, Loc.T("Nieuwe plug-in gevonden"),
-            Loc.F("{0} staat in je plug-inmap, maar is niet geladen. Heb je hem zelf geplaatst? Sta hem toe in Instellingen → Takenbronnen.",
+            Loc.F("{0} staat in je plug-inmap, maar is niet geladen. Heb je hem zelf geplaatst? Sta hem toe in Instellingen → Taken → Takenbronnen.",
                 string.Join(", ", _sources.Plugins.Pending.Select(p => Path.GetFileNameWithoutExtension(p.Path)))),
             Forms.ToolTipIcon.Warning);
     }

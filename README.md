@@ -27,8 +27,8 @@ Panes on your Windows desktop for your shortcuts and your tasks. With a calm loo
 - **Bring panes to the front.** A shortcut (Ctrl+Alt+Space by default, configurable) brings all panes above your windows; press it again, press Esc or click beside them to put them back.
 - **Calm and customizable.** Plain themes, light or dark (or like Windows), frosted glass (your desktop background blurred behind the pane), your own color and transparency per pane, rounded or square corners, a grid to snap panes to, and an optional tea-towel check pattern.
 - **Double-click an empty spot on the desktop** to hide all panes; double-click again to bring them back.
-- **English and Dutch.** DonkiePane follows the language of Windows; you can choose in Settings → Language. Translations live in `src/DonkiePane.Core/Localization`.
-- **Export and import your layout.** Settings → Data saves your panes and where they are as a file, as a backup or to move them to another PC. Tasks, sources and tokens are not included.
+- **English and Dutch.** DonkiePane follows the language of Windows; you can choose in Settings → General → Language. Translations live in `src/DonkiePane.Core/Localization`.
+- **Export and import your layout.** Settings → General → Data saves your panes and where they are as a file, as a backup or to move them to another PC. Tasks, sources and tokens are not included.
 - **Multiple screens.** If a screen disappears, its panes move to another screen and go back as soon as the screen returns.
 
 ## Installing

@@ -11,9 +11,9 @@
 2. Laat DonkiePane aan het eind starten. Bij de allereerste start komt een welkomstscherm met twee keuzes:
    - **Windows-bureaubladiconen verbergen.** DonkiePane zet je iconen in een pane met de naam Inbox. Je bestanden blijven precies waar ze staan; er wordt niets verplaatst of verwijderd. Zet je dit uit, dan zie je de iconen dubbel.
    - **Starten met Windows.**
-3. Takenbronnen (Google Taken, Home Assistant, een eigen dienst) voeg je zelf toe in Instellingen, onder Takenbronnen. Zie [Bronnen.md](Bronnen.md).
+3. Takenbronnen (Google Taken, Home Assistant, een eigen dienst) voeg je zelf toe in Instellingen, onder Taken → Takenbronnen. Zie [Bronnen.md](Bronnen.md).
 
-DonkiePane volgt de taal van Windows (Nederlands bij een Nederlandse Windows, anders Engels). Een andere taal kies je in **Instellingen → Taal**; die geldt na opnieuw starten, en daar staat een knop **Nu opnieuw starten** voor.
+DonkiePane volgt de taal van Windows (Nederlands bij een Nederlandse Windows, anders Engels). Een andere taal kies je in **Instellingen → Algemeen → Taal**; die geldt na opnieuw starten, en daar staat een knop **Nu opnieuw starten** voor.
 
 ### Bijwerken
 
@@ -22,7 +22,7 @@ DonkiePane kijkt zelf of er een nieuwe versie is: een minuut na het starten en d
 1. DonkiePane downloadt de installer en controleert hem met het SHA-256-controlegetal dat GitHub bij de release vermeldt. Klopt dat niet, dan wordt het bestand weggegooid.
 2. De installer start zonder vragen (je ziet alleen de voortgang), sluit DonkiePane netjes af, vervangt de bestanden en start DonkiePane daarna opnieuw.
 
-Zonder klik op Nu bijwerken wordt er niets gedownload of geïnstalleerd. Het automatisch kijken zet je uit in **Instellingen → Updates**; daar kun je ook meteen controleren. Er gaat bij het kijken niets over jou of je pc mee, alleen een verzoek om de nieuwste release.
+Zonder klik op Nu bijwerken wordt er niets gedownload of geïnstalleerd. Het automatisch kijken zet je uit in **Instellingen → Algemeen → Updates**; daar kun je ook meteen controleren. Er gaat bij het kijken niets over jou of je pc mee, alleen een verzoek om de nieuwste release.
 
 Zelf bijwerken kan ook: draai de nieuwe `DonkiePane-Setup-<versie>.exe`. Het setup-programma vraagt een draaiende DonkiePane netjes af te sluiten (dan komen de Windows-bureaubladiconen even terug), vervangt de bestanden en laat je panes, taken en instellingen staan.
 

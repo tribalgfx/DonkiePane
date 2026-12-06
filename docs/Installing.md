@@ -11,9 +11,9 @@
 2. Let DonkiePane start at the end. The very first time, a welcome screen offers two choices:
    - **Hide the Windows desktop icons.** DonkiePane puts your icons in a pane called Inbox. Your files stay exactly where they are; nothing is moved or deleted. If you turn this off, you'll see the icons twice.
    - **Start with Windows.**
-3. You add task sources (Google Tasks, Home Assistant, a service of your own) yourself in Settings, under Task sources. See [Sources.md](Sources.md).
+3. You add task sources (Google Tasks, Home Assistant, a service of your own) yourself in Settings, under Tasks → Task sources. See [Sources.md](Sources.md).
 
-DonkiePane follows the language of Windows (Dutch on a Dutch Windows, English otherwise). You can choose another language in **Settings → Language**; it applies after a restart, and there's a **Restart now** button for that.
+DonkiePane follows the language of Windows (Dutch on a Dutch Windows, English otherwise). You can choose another language in **Settings → General → Language**; it applies after a restart, and there's a **Restart now** button for that.
 
 ### Updating
 
@@ -22,7 +22,7 @@ DonkiePane checks for a new version itself: a minute after starting and then onc
 1. DonkiePane downloads the installer and verifies it against the SHA-256 checksum GitHub lists with the release. If it doesn't match, the file is deleted.
 2. The installer runs without questions (you only see the progress), closes DonkiePane cleanly, replaces the files and then starts DonkiePane again.
 
-Nothing is downloaded or installed unless you click Update now. You can turn the automatic check off in **Settings → Updates**; you can also check right away there. Checking sends nothing about you or your PC, only a request for the latest release.
+Nothing is downloaded or installed unless you click Update now. You can turn the automatic check off in **Settings → General → Updates**; you can also check right away there. Checking sends nothing about you or your PC, only a request for the latest release.
 
 You can also update yourself: run the new `DonkiePane-Setup-<version>.exe`. The installer asks a running DonkiePane to close cleanly (the Windows desktop icons briefly come back), replaces the files and keeps your panes, tasks and settings.
 

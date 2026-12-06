@@ -1,5 +1,5 @@
 {
-  "{0} staat in je plug-inmap, maar is niet geladen. Heb je hem zelf geplaatst? Sta hem toe in Instellingen → Takenbronnen.": "{0} is in your plug-in folder but was not loaded. Did you put it there yourself? Allow it in Settings → Task sources.",
+  "{0} staat in je plug-inmap, maar is niet geladen. Heb je hem zelf geplaatst? Sta hem toe in Instellingen → Taken → Takenbronnen.": "{0} is in your plug-in folder but was not loaded. Did you put it there yourself? Allow it in Settings → Tasks → Task sources.",
   "{0} taken met een deadline vandaag": "{0} tasks due today",
   "0% (massief)": "0% (solid)",
   "1 wijziging wacht om verstuurd te worden.": "1 change is waiting to be sent.",
@@ -363,5 +363,22 @@
   "Terug naar de map van het pane": "Back to the pane's folder",
   "Uiterlijk": "Appearance",
   "Vul in waar de regel naar moet kijken.": "Fill in what the rule should look at.",
-  "Welke map moet dit pane tonen?": "Which folder should this pane show?"
+  "Welke map moet dit pane tonen?": "Which folder should this pane show?",
+  "Algemeen": "General",
+  "Hoe alle panes eruitzien. Wijs een keuze aan om hem in het voorbeeld te zien.": "How all panes look. Point at a choice to see it in the preview.",
+  "Iconen en panes": "Icons and panes",
+  "Indeling": "Layout",
+  "Instellingen": "Settings",
+  "Kleurmodus": "Color mode",
+  "Map met je instellingen, panes en taken": "Folder with your settings, panes and tasks",
+  "Meldingen": "Notifications",
+  "Na verslepen of van grootte veranderen springt een pane naar het dichtstbijzijnde ruitje; tijdens het slepen zie je het raster.": "After moving or resizing, a pane jumps to the nearest grid cell; you see the grid while dragging.",
+  "Notities": "Notes",
+  "Opstarten": "Startup",
+  "Projecten": "Projects",
+  "Sneltoets": "Shortcut",
+  "Vakantie": "Holiday",
+  "Vorm": "Shape",
+  "Wat al in de Inbox staat in één keer indelen": "Sort what is already in the Inbox in one go",
+  "Werk": "Work"
 }

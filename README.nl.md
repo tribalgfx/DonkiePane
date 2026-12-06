@@ -27,8 +27,8 @@ Vakken (panes) op je Windows-bureaublad voor je snelkoppelingen en je taken. Met
 - **Panes naar voren halen.** Met een sneltoets (standaard Ctrl+Alt+Spatie, in te stellen) komen alle panes boven je vensters; nog een keer, Esc of ernaast klikken zet ze terug.
 - **Rustig en aanpasbaar.** Effen thema's, licht of donker (of zoals Windows), matglas (je bureaubladachtergrond vervaagd achter het pane), een eigen kleur en transparantie per pane, ronde of rechte hoeken, een ruitraster om panes op vast te klikken en optioneel het theedoek-ruitpatroon.
 - **Dubbelklik op een leeg stuk bureaublad** verbergt alle panes; nog een keer haalt ze terug.
-- **Nederlands en Engels.** DonkiePane volgt de taal van Windows; kiezen kan in Instellingen → Taal. Vertalingen staan in `src/DonkiePane.Core/Localization`.
-- **Indeling exporteren en importeren.** Instellingen → Gegevens bewaart je panes en hun plek als bestand, als reservekopie of om ze op een andere pc over te zetten. Taken, bronnen en tokens gaan niet mee.
+- **Nederlands en Engels.** DonkiePane volgt de taal van Windows; kiezen kan in Instellingen → Algemeen → Taal. Vertalingen staan in `src/DonkiePane.Core/Localization`.
+- **Indeling exporteren en importeren.** Instellingen → Algemeen → Gegevens bewaart je panes en hun plek als bestand, als reservekopie of om ze op een andere pc over te zetten. Taken, bronnen en tokens gaan niet mee.
 - **Meerdere schermen.** Valt een scherm weg, dan komen de panes naar een ander scherm en gaan ze terug zodra het scherm terugkomt.
 
 ## Installeren

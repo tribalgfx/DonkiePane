@@ -3,268 +3,817 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:DonkiePane.App"
         Title="{l:T 'DonkiePane – Instellingen'}"
-        Width="440" SizeToContent="Height"
+        Width="740" Height="600"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="#FF201A1A"
-        Foreground="#FFF5F0E8"
+        Background="#FF1F2023"
+        Foreground="#FFF3F2EF"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
         FontSize="13">
     <Window.Resources>
-        <SolidColorBrush x:Key="Muted" Color="#A6F5F0E8" />
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <SolidColorBrush x:Key="Ink" Color="#FFF3F2EF" />
+        <SolidColorBrush x:Key="Muted" Color="#A6F3F2EF" />
+        <SolidColorBrush x:Key="Faint" Color="#80F3F2EF" />
+        <SolidColorBrush x:Key="Card" Color="#0DFFFFFF" />
+        <SolidColorBrush x:Key="Divider" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="Hover" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="Pressed" Color="#0DFFFFFF" />
+        <SolidColorBrush x:Key="Field" Color="#1AFFFFFF" />
+        <!-- Wordt in de code vervangen door de accentkleur van Windows. -->
+        <SolidColorBrush x:Key="Accent" Color="#FF99DCFF" />
+        <SolidColorBrush x:Key="AccentSoft" Color="#4D99DCFF" />
 
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#FFF5F0E8" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+
+        <!-- Kop van een onderdeel, bovenaan rechts. -->
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <!-- Korte introzin onder de kop of boven een groep. -->
+        <Style x:Key="Intro" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <!-- Klein kopje boven een groep. -->
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Faint}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,20,0,6" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Margin" Value="26,2,0,0" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
-        <Style x:Key="Heading" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="Margin" Value="0,18,0,6" />
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style x:Key="Option" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-            <Setter Property="Margin" Value="0,8,0,0" />
+
+        <!-- Een groep: rijen op een iets lichtere kaart. -->
+        <Style x:Key="CardBox" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="CornerRadius" Value="6" />
         </Style>
-        <Style x:Key="Action" TargetType="Button">
-            <Setter Property="Padding" Value="12,6" />
-            <Setter Property="Margin" Value="0,8,8,0" />
-            <Setter Property="Foreground" Value="#FFF5F0E8" />
+        <!-- Een rij in een groep: label (met toelichting) links, bediening rechts. Uitgeschakeld = gedimd. -->
+        <Style x:Key="Row" TargetType="Grid">
+            <Setter Property="Margin" Value="14,11" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Line" TargetType="Border">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource Divider}" />
+            <Setter Property="Margin" Value="14,0" />
+        </Style>
+
+        <!-- Aan/uit-schakelaar (rechts in een rij). -->
+        <Style x:Key="Switch" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="16,0,0,0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Box" Background="#26FFFFFF" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" />
-                        </Border>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Focus" Width="48" Height="28" CornerRadius="14" BorderThickness="2"
+                                    BorderBrush="{StaticResource Ink}" Opacity="0" />
+                            <Border x:Name="Track" Width="40" Height="20" CornerRadius="10" BorderThickness="1"
+                                    BorderBrush="#A6F3F2EF" Background="Transparent">
+                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#D9F3F2EF"
+                                         HorizontalAlignment="Left" Margin="4,0" />
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#40FFFFFF" />
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Knob" Property="Fill" Value="#FF1F2023" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="Opacity" Value="0.8" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Keuze uit een paar opties (taal): de gekozen optie licht op. -->
-        <Style x:Key="Chip" TargetType="RadioButton">
-            <Setter Property="Margin" Value="0,8,8,0" />
-            <Setter Property="Foreground" Value="#FFF5F0E8" />
+
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Box" Background="#1FFFFFFF" BorderBrush="Transparent" BorderThickness="1"
-                                CornerRadius="4" Padding="12,5">
-                            <ContentPresenter HorizontalAlignment="Center" />
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="#1FFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Box" Property="Background" Value="#33FFFFFF" />
                             </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#4DFFFFFF" />
-                                <Setter TargetName="Box" Property="BorderBrush" Value="#99FFFFFF" />
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#14FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Ink}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Keuze uit een paar opties: de gekozen optie licht op in de accentkleur. -->
+        <Style x:Key="Chip" TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Box" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                                CornerRadius="4" Padding="11,5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#29FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentSoft}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Ink}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Schuif: dunne baan, het gekozen deel in de accentkleur. -->
+        <Style x:Key="SliderFill" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="24" Background="Transparent">
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderFill}" Background="{DynamicResource Accent}" Command="Slider.DecreaseLarge" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderFill}" Background="#33FFFFFF" Command="Slider.IncreaseLarge" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid Width="18" Height="18">
+                                                    <Ellipse Fill="#FF3A3B3F" Stroke="#40FFFFFF" StrokeThickness="1" />
+                                                    <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Accent}" />
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Dot" Property="Width" Value="10" />
+                                                        <Setter TargetName="Dot" Property="Height" Value="10" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Lijst (regels, bronnen). -->
+        <Style x:Key="ListRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Box" Background="Transparent" CornerRadius="4" Padding="10,6" Margin="4,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentSoft}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="List" TargetType="ListBox">
+            <Setter Property="Height" Value="150" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Padding" Value="0,4" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ListRow}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+
+        <!-- Onderdeel in de zijbalk: icoon (Tag) en naam; het gekozen onderdeel krijgt een streepje in de accentkleur. -->
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Margin="0,1">
+                            <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="12,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="15"
+                                               Foreground="{StaticResource Muted}" VerticalAlignment="Center" Width="18" />
+                                    <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="Bar" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{DynamicResource Accent}" Visibility="Hidden" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#1FFFFFFF" />
+                                <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True" />
+                                    <Condition Property="IsKeyboardFocused" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Box" Property="Background" Value="#29FFFFFF" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Page" TargetType="StackPanel">
+            <Setter Property="Margin" Value="28,24,28,28" />
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
     </Window.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="24,12,24,24">
-        <TextBlock Style="{StaticResource Heading}" Margin="0,6,0,6" Text="{l:T 'Bureaublad'}" />
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-        <CheckBox x:Name="HideIconsBox" Style="{StaticResource Option}" Click="HideIcons_Click">
-            <TextBlock Text="{l:T 'Windows-bureaubladiconen verbergen'}" />
-        </CheckBox>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="{l:T 'DonkiePane toont je iconen in panes. Je bestanden blijven gewoon op je bureaublad staan. Uitgezet zie je de Windows-iconen weer.'}" />
+        <!-- ========== Zijbalk ========== -->
+        <Border Background="#FF18191B" BorderBrush="#0FFFFFFF" BorderThickness="0,0,1,0">
+            <DockPanel Margin="10,18,10,12">
+                <TextBlock DockPanel.Dock="Top" Margin="12,0,0,14" FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="15" FontWeight="SemiBold" Text="{l:T 'Instellingen'}" />
+                <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" Margin="12,0,0,0" FontSize="12" Foreground="{StaticResource Faint}" />
+                <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0"
+                         ItemContainerStyle="{StaticResource NavItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         KeyboardNavigation.DirectionalNavigation="Cycle"
+                         SelectionChanged="Nav_SelectionChanged">
+                    <ListBoxItem Tag="&#xE790;" Content="{l:T 'Uiterlijk'}" />
+                    <ListBoxItem Tag="&#xE8A9;" Content="{l:T 'Panes'}" />
+                    <ListBoxItem Tag="&#xE7F4;" Content="{l:T 'Bureaublad'}" />
+                    <ListBoxItem Tag="&#xE71C;" Content="{l:T 'Regels'}" />
+                    <ListBoxItem Tag="&#xE9D5;" Content="{l:T 'Taken'}" />
+                    <ListBoxItem Tag="&#xE713;" Content="{l:T 'Algemeen'}" />
+                </ListBox>
+            </DockPanel>
+        </Border>
 
-        <CheckBox x:Name="DoubleClickBox" Style="{StaticResource Option}" Click="DoubleClick_Click">
-            <TextBlock Text="{l:T 'Dubbelklikken op het bureaublad verbergt de panes'}" />
-        </CheckBox>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="{l:T 'Dubbelklik op een leeg stuk bureaublad om alle panes met hun inhoud te verbergen, en nog een keer om ze terug te halen.'}" />
+        <!-- ========== Onderdelen ========== -->
+        <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid>
 
-        <CheckBox x:Name="AutoStartBox" Style="{StaticResource Option}" Click="AutoStart_Click">
-            <TextBlock Text="{l:T 'Starten met Windows'}" />
-        </CheckBox>
-        <TextBlock x:Name="AutoStartHint" Style="{StaticResource Hint}" />
+                <!-- Uiterlijk -->
+                <StackPanel x:Name="PageLook" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Uiterlijk'}" />
+                    <TextBlock Style="{StaticResource Intro}"
+                               Text="{l:T 'Hoe alle panes eruitzien. Wijs een keuze aan om hem in het voorbeeld te zien.'}" />
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Panes'}" />
-        <TextBlock Text="{l:T 'Uiterlijk'}" />
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="AppearanceDark" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked" Content="{l:T 'Donker'}" />
-            <RadioButton x:Name="AppearanceLight" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked" Content="{l:T 'Licht'}" />
-            <RadioButton x:Name="AppearanceSystem" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked" Content="{l:T 'Zoals Windows'}" />
-        </StackPanel>
-        <Grid Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="44" />
-            </Grid.ColumnDefinitions>
-            <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" Text="{l:T 'Ronde hoeken'}" />
-            <Slider x:Name="CornerSlider" Grid.Column="1" Minimum="0" Maximum="20"
-                    TickFrequency="2" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
-                    ValueChanged="CornerSlider_ValueChanged" />
-            <TextBlock x:Name="CornerValue" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
-        </Grid>
-        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                   Text="{l:T 'Kleur, transparantie en matglas kies je per pane: rechtsklik op de titelbalk → Thema.'}" />
+                    <!-- Voorbeeld: een pane op een gekleurd bureaublad, zodat licht, donker en transparantie te zien zijn. -->
+                    <Border Margin="0,14,0,0" CornerRadius="6" Height="190" ClipToBounds="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF2B4C7E" Offset="0" />
+                                <GradientStop Color="#FF5E6E8C" Offset="0.5" />
+                                <GradientStop Color="#FFC97B63" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <Ellipse Width="170" Height="170" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,-30,0,0">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#99F4D06F" Offset="0" />
+                                        <GradientStop Color="#00F4D06F" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Width="200" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,-70">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#806FD4C9" Offset="0" />
+                                        <GradientStop Color="#006FD4C9" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
 
-        <TextBlock Margin="0,14,0,0" Text="{l:T 'Een opgerold pane openen'}" />
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="RollButtonOnly" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Met de knop'}" />
-            <RadioButton x:Name="RollHover" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Bij aanwijzen'}" />
-            <RadioButton x:Name="RollClick" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Met een klik'}" />
-        </StackPanel>
-        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                   Text="{l:T 'Bij aanwijzen of een klik gaat een opgerold pane even open en rolt het weer op als de muis weggaat. Dubbelklikken op de titelbalk rolt het echt uit.'}" />
+                            <Border x:Name="PreviewPane" Width="290" Height="122" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    BorderThickness="1" CornerRadius="8">
+                                <DockPanel>
+                                    <Border x:Name="PreviewTitleBar" DockPanel.Dock="Top" Height="30" Padding="10,0,8,0">
+                                        <DockPanel>
+                                            <TextBlock x:Name="PreviewRoll" DockPanel.Dock="Right" Text="&#xE70E;" FontFamily="{StaticResource Icons}"
+                                                       FontSize="10" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="PreviewTitle" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5"
+                                                       Text="{l:T 'Werk'}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <UniformGrid Rows="1" Margin="10,8,10,8">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource Icons}" FontSize="30" Foreground="#FFF2C14E"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="PreviewName1" Margin="0,6,0,0" FontSize="11.5" HorizontalAlignment="Center" Text="{l:T 'Projecten'}" />
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource Icons}" FontSize="30" Foreground="#FF8FB8F2"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="PreviewName2" Margin="0,6,0,0" FontSize="11.5" HorizontalAlignment="Center" Text="{l:T 'Notities'}" />
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xEB9F;" FontFamily="{StaticResource Icons}" FontSize="30" Foreground="#FF7CC79A"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="PreviewName3" Margin="0,6,0,0" FontSize="11.5" HorizontalAlignment="Center" Text="{l:T 'Vakantie'}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
 
-        <TextBlock Margin="0,14,0,0" Text="{l:T 'Iconen grijs maken die je lang niet hebt geopend'}" />
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="DimNever" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Nooit'}" Tag="0" />
-            <RadioButton x:Name="Dim30" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na een maand'}" Tag="30" />
-            <RadioButton x:Name="Dim90" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na drie maanden'}" Tag="90" />
-            <RadioButton x:Name="Dim180" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na een halfjaar'}" Tag="180" />
-        </StackPanel>
-        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                   Text="{l:T 'Telt openen via een pane en wijzigen van het bestand. Alleen bij bureaubladiconen, niet in mappanes.'}" />
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Kleurmodus'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource Row}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="AppearanceDark" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked"
+                                                 MouseEnter="Appearance_Preview" MouseLeave="Appearance_PreviewEnd" GotKeyboardFocus="Appearance_Preview" LostKeyboardFocus="Appearance_PreviewEnd">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="14" Height="14" CornerRadius="3" Background="#FF1B1C1E" BorderBrush="#66FFFFFF" BorderThickness="1" Margin="0,0,8,0" />
+                                            <TextBlock Text="{l:T 'Donker'}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="AppearanceLight" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked"
+                                                 MouseEnter="Appearance_Preview" MouseLeave="Appearance_PreviewEnd" GotKeyboardFocus="Appearance_Preview" LostKeyboardFocus="Appearance_PreviewEnd">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="14" Height="14" CornerRadius="3" Background="#FFF1F1EF" BorderBrush="#66FFFFFF" BorderThickness="1" Margin="0,0,8,0" />
+                                            <TextBlock Text="{l:T 'Licht'}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="AppearanceSystem" Style="{StaticResource Chip}" GroupName="Appearance" Checked="Appearance_Checked"
+                                                 MouseEnter="Appearance_Preview" MouseLeave="Appearance_PreviewEnd" GotKeyboardFocus="Appearance_Preview" LostKeyboardFocus="Appearance_PreviewEnd">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="14" Height="14" CornerRadius="3" BorderBrush="#66FFFFFF" BorderThickness="1" Margin="0,0,8,0">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#FF1B1C1E" Offset="0.5" />
+                                                        <GradientStop Color="#FFF1F1EF" Offset="0.5" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="{l:T 'Zoals Windows'}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-        <TextBlock Margin="0,14,0,0" Text="{l:T 'Sneltoets om de panes naar voren te halen'}" />
-        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-            <TextBox x:Name="HotkeyBox" Width="200" IsReadOnly="True" IsReadOnlyCaretVisible="False" Padding="6,4"
-                     Background="#26FFFFFF" Foreground="#FFF5F0E8" BorderThickness="0"
-                     PreviewKeyDown="HotkeyBox_PreviewKeyDown" GotKeyboardFocus="HotkeyBox_GotKeyboardFocus" LostKeyboardFocus="HotkeyBox_LostKeyboardFocus" />
-            <Button Style="{StaticResource Action}" Margin="8,0,0,0" Click="ClearHotkey_Click" Content="{l:T 'Geen'}" />
-        </StackPanel>
-        <TextBlock x:Name="HotkeyHint" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Vorm'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="44" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{l:T 'Ronde hoeken'}" />
+                            <Slider x:Name="CornerSlider" Grid.Column="1" Minimum="0" Maximum="20" VerticalAlignment="Center"
+                                    TickFrequency="2" IsSnapToTickEnabled="True" SmallChange="2" LargeChange="4"
+                                    ValueChanged="CornerSlider_ValueChanged" />
+                            <TextBlock x:Name="CornerValue" Grid.Column="2" Style="{StaticResource Value}" />
+                        </Grid>
+                    </Border>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Ruitjesraster'}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="2,12,0,0"
+                               Text="{l:T 'Kleur, transparantie en matglas kies je per pane: rechtsklik op de titelbalk → Thema.'}" />
+                </StackPanel>
 
-        <CheckBox x:Name="SnapBox" Style="{StaticResource Option}" Click="Snap_Click">
-            <TextBlock Text="{l:T 'Panes vastklikken op het raster'}" />
-        </CheckBox>
-        <Grid Margin="26,10,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="44" />
-            </Grid.ColumnDefinitions>
-            <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" Text="{l:T 'Rastergrootte'}" />
-            <Slider x:Name="GridSlider" Grid.Column="1" Minimum="16" Maximum="64"
-                    TickFrequency="8" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
-                    ValueChanged="GridSlider_ValueChanged" />
-            <TextBlock x:Name="GridValue" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
-        </Grid>
+                <!-- Panes -->
+                <StackPanel x:Name="PagePanes" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Panes'}" />
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Synchronisatie'}" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,4"
-                   Text="{l:T 'Hoe vaak DonkiePane kijkt of er op een ander apparaat iets is veranderd. Wijzigingen die je in DonkiePane maakt, gaan direct weg.'}" />
-        <Grid Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="56" />
-            </Grid.ColumnDefinitions>
-            <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" Text="{l:T 'Controleren elke'}" />
-            <Slider x:Name="SyncSlider" Grid.Column="1" Minimum="15" Maximum="300"
-                    TickFrequency="15" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
-                    ValueChanged="SyncSlider_ValueChanged" />
-            <TextBlock x:Name="SyncValue" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
-        </Grid>
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Een opgerold pane openen'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel Margin="14,11,14,5">
+                            <WrapPanel>
+                                <RadioButton x:Name="RollButtonOnly" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Met de knop'}" />
+                                <RadioButton x:Name="RollHover" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Bij aanwijzen'}" />
+                                <RadioButton x:Name="RollClick" Style="{StaticResource Chip}" GroupName="RollUp" Checked="RollUp_Checked" Content="{l:T 'Met een klik'}" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
+                                       Text="{l:T 'Bij aanwijzen of een klik gaat een opgerold pane even open en rolt het weer op als de muis weggaat. Dubbelklikken op de titelbalk rolt het echt uit.'}" />
+                        </StackPanel>
+                    </Border>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Taken'}" />
-        <CheckBox x:Name="RemindDueBox" Style="{StaticResource Option}" Margin="0,2,0,0" Click="RemindDue_Click">
-            <TextBlock Text="{l:T 'Melding bij taken met een deadline van vandaag'}" />
-        </CheckBox>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="{l:T 'Kort na het starten en daarna elk kwartier kijkt DonkiePane in je takenpanes. Over elke taak krijg je hooguit één melding per dag.'}" />
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Iconen grijs maken die je lang niet hebt geopend'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel Margin="14,11,14,5">
+                            <WrapPanel>
+                                <RadioButton x:Name="DimNever" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Nooit'}" Tag="0" />
+                                <RadioButton x:Name="Dim30" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na een maand'}" Tag="30" />
+                                <RadioButton x:Name="Dim90" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na drie maanden'}" Tag="90" />
+                                <RadioButton x:Name="Dim180" Style="{StaticResource Chip}" GroupName="Dim" Checked="Dim_Checked" Content="{l:T 'Na een halfjaar'}" Tag="180" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
+                                       Text="{l:T 'Telt openen via een pane en wijzigen van het bestand. Alleen bij bureaubladiconen, niet in mappanes.'}" />
+                        </StackPanel>
+                    </Border>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Takenbronnen'}" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
-                   Text="{l:T 'Waar een takenpane zijn taken vandaan haalt. Lokale taken werken altijd. Andere bronnen voeg je zelf toe: elke bron heeft zijn eigen gegevens, en tokens worden versleuteld op deze pc bewaard.'}" />
-        <ListBox x:Name="SourcesList" Height="96" Background="#26FFFFFF" BorderThickness="0" Foreground="#FFF5F0E8"
-                 DisplayMemberPath="Label" SelectionChanged="Sources_SelectionChanged" />
-        <StackPanel Orientation="Horizontal">
-            <Button Style="{StaticResource Action}" Click="AddSource_Click" Content="{l:T 'Toevoegen…'}" />
-            <Button x:Name="EditSourceButton" Style="{StaticResource Action}" Click="EditSource_Click" Content="{l:T 'Bewerken…'}" />
-            <Button x:Name="RemoveSourceButton" Style="{StaticResource Action}" Click="RemoveSource_Click" Content="{l:T 'Verwijderen'}" />
-        </StackPanel>
-        <TextBlock x:Name="PluginsInfo" Style="{StaticResource Hint}" Margin="0,8,0,0" />
-        <Button x:Name="ApprovePluginsButton" Style="{StaticResource Action}" HorizontalAlignment="Left" Visibility="Collapsed"
-                Click="ApprovePlugins_Click" Content="{l:T 'Plug-ins toestaan…'}" />
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Ruitjesraster'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Panes vastklikken op het raster'}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{l:T 'Na verslepen of van grootte veranderen springt een pane naar het dichtstbijzijnde ruitje; tijdens het slepen zie je het raster.'}" />
+                                </StackPanel>
+                                <CheckBox x:Name="SnapBox" Grid.Column="1" Style="{StaticResource Switch}" Click="Snap_Click" />
+                            </Grid>
+                            <Border Style="{StaticResource Line}" />
+                            <Grid x:Name="GridSizeRow" Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{l:T 'Rastergrootte'}" />
+                                <Slider x:Name="GridSlider" Grid.Column="1" Minimum="16" Maximum="64" VerticalAlignment="Center"
+                                        TickFrequency="8" IsSnapToTickEnabled="True" SmallChange="8" LargeChange="8"
+                                        ValueChanged="GridSlider_ValueChanged" />
+                                <TextBlock x:Name="GridValue" Grid.Column="2" Style="{StaticResource Value}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Regels'}" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
-                   Text="{l:T 'Nieuwe bestanden op het bureaublad gaan naar het pane van de eerste regel die past, in plaats van naar de Inbox. Plak of sleep je iets zelf in een pane, dan blijft het daar.'}" />
-        <ListBox x:Name="RulesList" Height="96" Background="#26FFFFFF" BorderThickness="0" Foreground="#FFF5F0E8"
-                 DisplayMemberPath="Label" SelectionChanged="Rules_SelectionChanged" MouseDoubleClick="EditRule_Click" />
-        <StackPanel Orientation="Horizontal">
-            <Button Style="{StaticResource Action}" Click="AddRule_Click" Content="{l:T 'Toevoegen…'}" />
-            <Button x:Name="EditRuleButton" Style="{StaticResource Action}" Click="EditRule_Click" Content="{l:T 'Bewerken…'}" />
-            <Button x:Name="RemoveRuleButton" Style="{StaticResource Action}" Click="RemoveRule_Click" Content="{l:T 'Verwijderen'}" />
-            <Button x:Name="RuleUpButton" Style="{StaticResource Action}" Click="RuleUp_Click" Content="&#xE70E;"
-                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" ToolTip="{l:T 'Hoger (gaat voor)'}" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal">
-            <Button x:Name="ApplyRulesButton" Style="{StaticResource Action}" Click="ApplyRules_Click" Content="{l:T 'Nu toepassen op de Inbox'}" />
-        </StackPanel>
-        <TextBlock x:Name="RulesStatus" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                <!-- Bureaublad -->
+                <StackPanel x:Name="PageDesktop" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Bureaublad'}" />
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Schermen'}" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,0" Foreground="{StaticResource Muted}"
-                   Text="{l:T 'Valt een scherm weg, dan haalt DonkiePane de panes vanzelf terug en zet ze weer op hun plek zodra het scherm terugkomt. Is er toch iets zoek, haal dan alles naar je hoofdscherm.'}" />
-        <StackPanel Orientation="Horizontal">
-            <Button Style="{StaticResource Action}" Click="BringPanes_Click" Content="{l:T 'Alle panes naar hoofdscherm'}" />
-        </StackPanel>
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Iconen en panes'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Windows-bureaubladiconen verbergen'}" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="{l:T 'DonkiePane toont je iconen in panes. Je bestanden blijven gewoon op je bureaublad staan. Uitgezet zie je de Windows-iconen weer.'}" />
+                                </StackPanel>
+                                <CheckBox x:Name="HideIconsBox" Grid.Column="1" Style="{StaticResource Switch}" Click="HideIcons_Click" />
+                            </Grid>
+                            <Border Style="{StaticResource Line}" />
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Dubbelklikken op het bureaublad verbergt de panes'}" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="{l:T 'Dubbelklik op een leeg stuk bureaublad om alle panes met hun inhoud te verbergen, en nog een keer om ze terug te halen.'}" />
+                                </StackPanel>
+                                <CheckBox x:Name="DoubleClickBox" Grid.Column="1" Style="{StaticResource Switch}" Click="DoubleClick_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Gegevens'}" />
-        <TextBlock x:Name="DataPath" Style="{StaticResource Hint}" Margin="0" />
-        <StackPanel Orientation="Horizontal">
-            <Button Style="{StaticResource Action}" Click="OpenData_Click" Content="{l:T 'Map openen'}" />
-        </StackPanel>
-        <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
-                   Text="{l:T 'Bewaar je panes en hun plek als bestand, bijvoorbeeld als reservekopie of om ze op een andere pc over te zetten. Taken, bronnen en tokens gaan niet mee.'}" />
-        <StackPanel Orientation="Horizontal">
-            <Button x:Name="ExportButton" Style="{StaticResource Action}" Click="ExportLayout_Click" Content="{l:T 'Indeling exporteren…'}" />
-            <Button x:Name="ImportButton" Style="{StaticResource Action}" Click="ImportLayout_Click" Content="{l:T 'Indeling importeren…'}" />
-        </StackPanel>
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Sneltoets'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{l:T 'Sneltoets om de panes naar voren te halen'}" />
+                            <TextBlock x:Name="HotkeyHint" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}" Margin="0,6,0,0" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <TextBox x:Name="HotkeyBox" Width="150" IsReadOnly="True" IsReadOnlyCaretVisible="False" Padding="8,5"
+                                         Background="{StaticResource Field}" Foreground="{StaticResource Ink}" BorderThickness="0,0,0,1"
+                                         BorderBrush="#40FFFFFF" VerticalContentAlignment="Center"
+                                         PreviewKeyDown="HotkeyBox_PreviewKeyDown" GotKeyboardFocus="HotkeyBox_GotKeyboardFocus" LostKeyboardFocus="HotkeyBox_LostKeyboardFocus" />
+                                <Button Style="{StaticResource Action}" Margin="8,0,0,0" Click="ClearHotkey_Click" Content="{l:T 'Geen'}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Taal'}" />
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="LanguageAuto" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked"
-                         Content="{l:T 'Zoals Windows'}" />
-            <RadioButton x:Name="LanguageDutch" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked" />
-            <RadioButton x:Name="LanguageEnglish" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked" />
-        </StackPanel>
-        <TextBlock x:Name="LanguageHint" Style="{StaticResource Hint}" Margin="0,8,0,0" Visibility="Collapsed"
-                   Text="{l:T 'De nieuwe taal geldt na het opnieuw starten van DonkiePane.'}" />
-        <StackPanel x:Name="RestartPanel" Orientation="Horizontal" Visibility="Collapsed">
-            <Button Style="{StaticResource Action}" Click="Restart_Click" Content="{l:T 'Nu opnieuw starten'}" />
-        </StackPanel>
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Schermen'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center"
+                                       Text="{l:T 'Valt een scherm weg, dan haalt DonkiePane de panes vanzelf terug en zet ze weer op hun plek zodra het scherm terugkomt. Is er toch iets zoek, haal dan alles naar je hoofdscherm.'}" />
+                            <Button Grid.Column="1" Style="{StaticResource Action}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                    Click="BringPanes_Click" Content="{l:T 'Alle panes naar hoofdscherm'}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
 
-        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Updates'}" />
-        <CheckBox x:Name="UpdatesBox" Style="{StaticResource Option}" Click="Updates_Click">
-            <TextBlock Text="{l:T 'Automatisch kijken of er een nieuwe versie is'}" />
-        </CheckBox>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="{l:T 'Kort na het starten en daarna eens per dag kijkt DonkiePane op GitHub. Is er een nieuwe versie, dan krijg je een melding; installeren gebeurt pas als jij op Nu bijwerken klikt.'}" />
-        <StackPanel Orientation="Horizontal">
-            <Button x:Name="CheckNowButton" Style="{StaticResource Action}" Click="CheckNow_Click" Content="{l:T 'Nu controleren'}" />
-            <Button x:Name="ShowUpdateButton" Style="{StaticResource Action}" Click="ShowUpdate_Click" Content="{l:T 'Bijwerken…'}" Visibility="Collapsed" />
-        </StackPanel>
-        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                <!-- Regels -->
+                <StackPanel x:Name="PageRules" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Regels'}" />
+                    <TextBlock Style="{StaticResource Intro}"
+                               Text="{l:T 'Nieuwe bestanden op het bureaublad gaan naar het pane van de eerste regel die past, in plaats van naar de Inbox. Plak of sleep je iets zelf in een pane, dan blijft het daar.'}" />
 
-        <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Margin="0,22,0,0" />
-    </StackPanel>
-    </ScrollViewer>
+                    <Border Style="{StaticResource CardBox}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <ListBox x:Name="RulesList" Style="{StaticResource List}" Height="200"
+                                     DisplayMemberPath="Label" SelectionChanged="Rules_SelectionChanged" MouseDoubleClick="EditRule_Click" />
+                            <Border Style="{StaticResource Line}" />
+                            <StackPanel Orientation="Horizontal" Margin="14,10">
+                                <Button Style="{StaticResource Action}" Click="AddRule_Click" Content="{l:T 'Toevoegen…'}" />
+                                <Button x:Name="EditRuleButton" Style="{StaticResource Action}" Click="EditRule_Click" Content="{l:T 'Bewerken…'}" />
+                                <Button x:Name="RemoveRuleButton" Style="{StaticResource Action}" Click="RemoveRule_Click" Content="{l:T 'Verwijderen'}" />
+                                <Button x:Name="RuleUpButton" Style="{StaticResource Action}" Click="RuleUp_Click" Content="&#xE70E;"
+                                        FontFamily="{StaticResource Icons}" ToolTip="{l:T 'Hoger (gaat voor)'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Inbox'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:T 'Wat al in de Inbox staat in één keer indelen'}" />
+                                <TextBlock x:Name="RulesStatus" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <Button x:Name="ApplyRulesButton" Grid.Column="1" Style="{StaticResource Action}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                    Click="ApplyRules_Click" Content="{l:T 'Nu toepassen op de Inbox'}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Taken -->
+                <StackPanel x:Name="PageTasks" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Taken'}" />
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Meldingen'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="{l:T 'Melding bij taken met een deadline van vandaag'}" />
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="{l:T 'Kort na het starten en daarna elk kwartier kijkt DonkiePane in je takenpanes. Over elke taak krijg je hooguit één melding per dag.'}" />
+                            </StackPanel>
+                            <CheckBox x:Name="RemindDueBox" Grid.Column="1" Style="{StaticResource Switch}" Click="RemindDue_Click" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Takenbronnen'}" />
+                    <TextBlock Style="{StaticResource Intro}" Margin="2,0,0,8"
+                               Text="{l:T 'Waar een takenpane zijn taken vandaan haalt. Lokale taken werken altijd. Andere bronnen voeg je zelf toe: elke bron heeft zijn eigen gegevens, en tokens worden versleuteld op deze pc bewaard.'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <ListBox x:Name="SourcesList" Style="{StaticResource List}" Height="120"
+                                     DisplayMemberPath="Label" SelectionChanged="Sources_SelectionChanged" />
+                            <Border Style="{StaticResource Line}" />
+                            <StackPanel Orientation="Horizontal" Margin="14,10">
+                                <Button Style="{StaticResource Action}" Click="AddSource_Click" Content="{l:T 'Toevoegen…'}" />
+                                <Button x:Name="EditSourceButton" Style="{StaticResource Action}" Click="EditSource_Click" Content="{l:T 'Bewerken…'}" />
+                                <Button x:Name="RemoveSourceButton" Style="{StaticResource Action}" Click="RemoveSource_Click" Content="{l:T 'Verwijderen'}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource Line}" />
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="PluginsInfo" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                                <Button x:Name="ApprovePluginsButton" Grid.Column="1" Style="{StaticResource Action}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        Visibility="Collapsed" Click="ApprovePlugins_Click" Content="{l:T 'Plug-ins toestaan…'}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Synchronisatie'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{l:T 'Controleren elke'}" />
+                            <Slider x:Name="SyncSlider" Grid.Column="1" Minimum="15" Maximum="300" VerticalAlignment="Center"
+                                    TickFrequency="15" IsSnapToTickEnabled="True" SmallChange="15" LargeChange="60"
+                                    ValueChanged="SyncSlider_ValueChanged" />
+                            <TextBlock x:Name="SyncValue" Grid.Column="2" Style="{StaticResource Value}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                       Text="{l:T 'Hoe vaak DonkiePane kijkt of er op een ander apparaat iets is veranderd. Wijzigingen die je in DonkiePane maakt, gaan direct weg.'}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Algemeen -->
+                <StackPanel x:Name="PageGeneral" Style="{StaticResource Page}">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Algemeen'}" />
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Taal'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel Margin="14,11,14,5">
+                            <WrapPanel>
+                                <RadioButton x:Name="LanguageAuto" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked"
+                                             Content="{l:T 'Zoals Windows'}" />
+                                <RadioButton x:Name="LanguageDutch" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked" />
+                                <RadioButton x:Name="LanguageEnglish" Style="{StaticResource Chip}" GroupName="Language" Checked="Language_Checked" />
+                            </WrapPanel>
+                            <TextBlock x:Name="LanguageHint" Style="{StaticResource Hint}" Margin="0,0,0,6" Visibility="Collapsed"
+                                       Text="{l:T 'De nieuwe taal geldt na het opnieuw starten van DonkiePane.'}" />
+                            <StackPanel x:Name="RestartPanel" Orientation="Horizontal" Margin="0,2,0,6" Visibility="Collapsed">
+                                <Button Style="{StaticResource Action}" Click="Restart_Click" Content="{l:T 'Nu opnieuw starten'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Opstarten'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="{l:T 'Starten met Windows'}" />
+                                <TextBlock x:Name="AutoStartHint" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <CheckBox x:Name="AutoStartBox" Grid.Column="1" Style="{StaticResource Switch}" Click="AutoStart_Click" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Updates'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Automatisch kijken of er een nieuwe versie is'}" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="{l:T 'Kort na het starten en daarna eens per dag kijkt DonkiePane op GitHub. Is er een nieuwe versie, dan krijg je een melding; installeren gebeurt pas als jij op Nu bijwerken klikt.'}" />
+                                </StackPanel>
+                                <CheckBox x:Name="UpdatesBox" Grid.Column="1" Style="{StaticResource Switch}" Click="Updates_Click" />
+                            </Grid>
+                            <Border Style="{StaticResource Line}" />
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="UpdateStatus" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0">
+                                    <Button x:Name="ShowUpdateButton" Style="{StaticResource Action}" Click="ShowUpdate_Click" Content="{l:T 'Bijwerken…'}" Visibility="Collapsed" />
+                                    <Button x:Name="CheckNowButton" Style="{StaticResource Action}" Margin="0" Click="CheckNow_Click" Content="{l:T 'Nu controleren'}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Gegevens'}" />
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Map met je instellingen, panes en taken'}" />
+                                    <TextBlock x:Name="DataPath" Style="{StaticResource Hint}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource Action}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        Click="OpenData_Click" Content="{l:T 'Map openen'}" />
+                            </Grid>
+                            <Border Style="{StaticResource Line}" />
+                            <Grid Style="{StaticResource Row}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="{l:T 'Indeling'}" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="{l:T 'Bewaar je panes en hun plek als bestand, bijvoorbeeld als reservekopie of om ze op een andere pc over te zetten. Taken, bronnen en tokens gaan niet mee.'}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button x:Name="ExportButton" Style="{StaticResource Action}" Click="ExportLayout_Click" Content="{l:T 'Indeling exporteren…'}" />
+                                        <Button x:Name="ImportButton" Style="{StaticResource Action}" Click="ImportLayout_Click" Content="{l:T 'Indeling importeren…'}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
 </Window>
-
