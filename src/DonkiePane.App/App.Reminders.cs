@@ -37,7 +37,7 @@ public partial class App
         _checkingReminders = true;
         try
         {
-            var today = DateOnly.FromDateTime(DateTime.Now);
+            var today = DueDates.Today;
             var todayKey = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             if (_layout.DueRemindersDate != todayKey)
             {
