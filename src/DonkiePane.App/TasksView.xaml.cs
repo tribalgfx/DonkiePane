@@ -118,11 +118,13 @@ public partial class TasksView : UserControl
     /// gebeurtenis-afhandelaars hieronder <c>async void</c> zijn: een niet-afgevangen fout daar sluit de app af.
     /// Bij een fout wordt de lijst opnieuw opgehaald, zodat het scherm weer klopt met de bron.
     /// </summary>
-    private async Task TryAsync(Func<Task> action)
+    /// <returns><c>false</c> als de wijziging mislukte.</returns>
+    private async Task<bool> TryAsync(Func<Task> action)
     {
         try
         {
             await action();
+            return true;
         }
         catch (Exception ex) when (TaskErrors.IsHandled(ex))
         {
@@ -130,6 +132,7 @@ public partial class TasksView : UserControl
             // dan pas de foutmelding tonen, anders ziet de gebruiker hem nooit.
             await ReloadAsync();
             ShowStatus(TaskErrors.Message(ex));
+            return false;
         }
     }
 
@@ -149,7 +152,13 @@ public partial class TasksView : UserControl
         var title = NewTaskBox.Text.Trim();
         if (title.Length == 0) return;
         NewTaskBox.Clear();
-        await TryAsync(() => _provider.AddAsync(_listId, new TaskItem { Title = title, SortOrder = TaskOrdering.TopOrder(_tasks) }));
+        // Weigert de bron de taak (te lang, token geweigerd), dan staat wat je typte er weer; offline gaat hij in de wachtrij.
+        if (!await TryAsync(() => _provider.AddAsync(_listId, new TaskItem { Title = title, SortOrder = TaskOrdering.TopOrder(_tasks) }))
+            && NewTaskBox.Text.Length == 0)
+        {
+            NewTaskBox.Text = title;
+            NewTaskBox.CaretIndex = title.Length;
+        }
     }
 
     // ---------- Afvinken, belangrijk, deadline ----------

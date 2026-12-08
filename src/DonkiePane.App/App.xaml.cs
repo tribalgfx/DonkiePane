@@ -17,7 +17,7 @@ public partial class App : Application
     private readonly Dictionary<Pane, IconsView> _iconViews = [];
     private readonly Dictionary<Pane, FolderPaneView> _folderViews = [];
     private readonly Dictionary<Pane, FrameworkElement> _contents = []; // de inhoud van elk pane, ook van tabbladen die niet open staan
-    private readonly ITaskProvider _localTasks = new LocalTaskProvider(new TaskStore(TaskStore.DefaultPath));
+    private ITaskProvider _localTasks = null!; // in OnStartup, samen met de indeling
     private readonly Dictionary<string, ItemView> _itemCache = new(StringComparer.OrdinalIgnoreCase);
     private Layout _layout = new();
     private DesktopFolders? _desktop;
@@ -69,11 +69,12 @@ public partial class App : Application
         try
         {
             _layout = _store.Load();
+            _localTasks = new LocalTaskProvider(new TaskStore(TaskStore.DefaultPath));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Leeg beginnen zou de indeling bij de eerste keer opslaan overschrijven. Niets veranderd aan het bureaublad.
-            MessageBox.Show(Loc.F("DonkiePane kan je indeling niet lezen en start daarom niet.\n\n{0}\n\nProbeer het over een momentje opnieuw.", ex.Message),
+            // Leeg beginnen zou de indeling of de taken bij de eerste keer opslaan overschrijven. Niets veranderd aan het bureaublad.
+            MessageBox.Show(Loc.F("DonkiePane kan je gegevens niet lezen en start daarom niet.\n\n{0}\n\nProbeer het over een momentje opnieuw.", ex.Message),
                 "DonkiePane", MessageBoxButton.OK, MessageBoxImage.Warning);
             _isDuplicate = true; // niets opgezet, dus bij afsluiten ook niets terugdraaien
             Shutdown();

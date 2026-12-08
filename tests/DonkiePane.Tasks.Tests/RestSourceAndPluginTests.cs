@@ -260,6 +260,29 @@ public sealed class PluginLoaderTests : IDisposable
         File.WriteAllBytes(Path.Combine(Path.GetDirectoryName(dll)!, "Extra.dll"), [1, 2, 3]); // een afhankelijkheid erbij
         Assert.NotEqual(before, PluginLoader.Fingerprint(dll));
     }
+
+    /// <summary>Een DLL in een submap (zoals <c>runtimes\win\…</c>) en het <c>.deps.json</c>-bestand tellen ook mee.</summary>
+    [Fact]
+    public void A_dll_in_a_subfolder_or_a_changed_deps_file_changes_the_fingerprint()
+    {
+        var dll = Install("rest", typeof(RestTasksPlugin));
+        var folder = Path.GetDirectoryName(dll)!;
+        var deps = Path.ChangeExtension(dll, ".deps.json");
+        File.WriteAllText(deps, "{}");
+        var before = PluginLoader.Fingerprint(dll);
+
+        var runtimes = Directory.CreateDirectory(Path.Combine(folder, "runtimes", "win", "lib", "net10.0")).FullName;
+        File.WriteAllBytes(Path.Combine(runtimes, "Extra.dll"), [1, 2, 3]);
+        var withSubfolder = PluginLoader.Fingerprint(dll);
+        Assert.NotEqual(before, withSubfolder);
+
+        File.WriteAllText(deps, """{ "targets": {} }""");
+        var withNewDeps = PluginLoader.Fingerprint(dll);
+        Assert.NotEqual(withSubfolder, withNewDeps);
+
+        File.WriteAllText(Path.Combine(folder, "notities.txt"), "geen code"); // bijv. een logbestand: geen nieuwe toestemming nodig
+        Assert.Equal(withNewDeps, PluginLoader.Fingerprint(dll));
+    }
     [Fact]
     public void A_missing_folder_gives_no_plugins_and_no_errors()
     {

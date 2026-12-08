@@ -71,17 +71,23 @@ public static class PluginLoader
     }
 
     /// <summary>
-    /// De afdruk van een plug-in: SHA-256 over alle DLL's in zijn map (naam en inhoud). Verandert er één, ook een
-    /// afhankelijkheid, dan is het een andere plug-in die opnieuw toestemming nodig heeft.
+    /// De afdruk van een plug-in: SHA-256 over alle DLL's en <c>.deps.json</c>-bestanden in zijn map en submappen (pad
+    /// en inhoud). Submappen tellen mee: daar staan bijvoorbeeld DLL's voor Windows (<c>runtimes\win\…</c>), en
+    /// <c>.deps.json</c> bepaalt welke DLL vanaf welke plek geladen wordt. Verandert er één, ook een afhankelijkheid,
+    /// dan is het een andere plug-in die opnieuw toestemming nodig heeft.
     /// </summary>
     public static string Fingerprint(string dll)
     {
         var folder = Path.GetDirectoryName(Path.GetFullPath(dll))!;
         using var all = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var file in Directory.EnumerateFiles(folder, "*.dll").Order(StringComparer.OrdinalIgnoreCase))
+        var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".deps.json", StringComparison.OrdinalIgnoreCase))
+            .Select(f => Path.GetRelativePath(folder, f))
+            .Order(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in files)
         {
-            all.AppendData(Encoding.UTF8.GetBytes(Path.GetFileName(file).ToLowerInvariant() + "\0"));
-            using var stream = File.OpenRead(file);
+            all.AppendData(Encoding.UTF8.GetBytes(file.ToLowerInvariant() + "\0"));
+            using var stream = File.OpenRead(Path.Combine(folder, file));
             all.AppendData(SHA256.HashData(stream));
         }
         return Convert.ToHexString(all.GetHashAndReset());

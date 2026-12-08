@@ -81,7 +81,7 @@
   "Dit bestand is geen indeling van DonkiePane, of het is beschadigd.": "This file is not a DonkiePane layout, or it is damaged.",
   "Dit bestand is te groot voor een indeling van DonkiePane.": "This file is too large to be a DonkiePane layout.",
   "DonkiePane bijwerken": "Update DonkiePane",
-  "DonkiePane kan je indeling niet lezen en start daarom niet.\n\n{0}\n\nProbeer het over een momentje opnieuw.": "DonkiePane can't read your layout and therefore won't start.\n\n{0}\n\nPlease try again in a moment.",
+  "DonkiePane kan je gegevens niet lezen en start daarom niet.\n\n{0}\n\nProbeer het over een momentje opnieuw.": "DonkiePane can't read your data and therefore won't start.\n\n{0}\n\nPlease try again in a moment.",
   "DonkiePane kon je indeling niet opslaan": "DonkiePane couldn't save your layout",
   "DonkiePane starten met Windows": "Start DonkiePane with Windows",
   "DonkiePane toont je iconen in panes. Je bestanden blijven gewoon op je bureaublad staan. Uitgezet zie je de Windows-iconen weer.": "DonkiePane shows your icons in panes. Your files simply stay on your desktop. When turned off, you see the Windows icons again.",

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -8,6 +9,7 @@ using DonkiePane.App;
 using DonkiePane.Core;
 using DonkiePane.Shell;
 using DonkiePane.Tasks;
+using DonkiePane.Tasks.Plugins;
 
 namespace DonkiePane.App.Tests;
 
@@ -236,6 +238,40 @@ public sealed class PaneRenderTests : TempData
                 Application.Current.Resources.MergedDictionaries.Remove(theme);
             }
         });
+    }
+
+    /// <summary>Weigert de bron een nieuwe taak (bijv. te lang), dan hoeft de gebruiker hem niet opnieuw te typen.</summary>
+    [Fact]
+    public void A_new_task_the_source_refuses_stays_in_the_box()
+    {
+        OnStaThread(() =>
+        {
+            var theme = UseTheme();
+            try
+            {
+                var view = new TasksView(new UnavailableTaskProvider("De tekst is te lang voor deze bron."), "lijst");
+                var box = (TextBox)view.FindName("NewTaskBox");
+                box.Text = "Een hele lange taak";
+
+                box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, new NoWindowSource(), 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
+                Pump(20);
+
+                Assert.Equal("Een hele lange taak", box.Text);
+                Assert.Equal("De tekst is te lang voor deze bron.", ((TextBlock)view.FindName("StatusText")).Text);
+            }
+            finally
+            {
+                Application.Current.Resources.MergedDictionaries.Remove(theme);
+            }
+        });
+    }
+
+    /// <summary>Een toetsaanslag hoort bij een bron; deze hoort bij geen enkel venster.</summary>
+    private sealed class NoWindowSource : PresentationSource
+    {
+        public override Visual? RootVisual { get; set; }
+        public override bool IsDisposed => false;
+        protected override CompositionTarget? GetCompositionTargetCore() => null;
     }
 
     [Fact]
