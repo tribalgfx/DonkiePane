@@ -206,6 +206,38 @@ public sealed class PaneRenderTests : TempData
         });
     }
 
+    /// <summary>
+    /// De cursor (en wat je typt) begint in het invoerveld voor een nieuwe taak op dezelfde plek als de tekst
+    /// "Nieuwe taak toevoegen". Telt de opvulling van het veld dubbel, dan staat de cursor midden in die tekst.
+    /// </summary>
+    [Fact]
+    public void The_cursor_of_a_new_task_starts_where_the_hint_starts()
+    {
+        OnStaThread(() =>
+        {
+            var theme = UseTheme();
+            try
+            {
+                var provider = new LocalTaskProvider(new TaskStore(Path.Combine(Dir, "tasks.json")));
+                var pane = new Pane { Kind = PaneKind.Tasks, Title = "Taken", Width = 320, Height = 352 };
+                var window = new PaneWindow(pane);
+                var view = new TasksView(provider, "lijst");
+                window.SetContent(view);
+                Render(window, pane.Width, pane.Height);
+
+                var box = (TextBox)view.FindName("NewTaskBox");
+                var hint = (FrameworkElement)view.FindName("NewTaskHint");
+                var caret = box.GetRectFromCharacterIndex(0);
+                var hintStart = hint.TranslatePoint(new Point(0, 0), box);
+                Assert.Equal(hintStart.X, caret.X, 1.0);
+            }
+            finally
+            {
+                Application.Current.Resources.MergedDictionaries.Remove(theme);
+            }
+        });
+    }
+
     [Fact]
     public void The_selection_survives_a_refresh_of_the_desktop()
     {

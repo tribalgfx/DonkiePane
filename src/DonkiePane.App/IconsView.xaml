@@ -71,7 +71,7 @@
                                              AcceptsReturn="False"
                                              MaxLength="255"
                                              FontSize="12"
-                                             Padding="2,1"
+                                             Padding="4,2"
                                              Style="{DynamicResource PaneTextBox}" />
                                 </Grid>
                             </Grid>

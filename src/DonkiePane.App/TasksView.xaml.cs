@@ -214,7 +214,7 @@ public partial class TasksView : UserControl
         if (RowOf(sender) is { } row) await TryAsync(() => _provider.DeleteAsync(_listId, row.Task.Id));
     }
 
-    // ---------- Naam wijzigen ----------
+    // ---------- Wijzigen (de tekst van de taak) ----------
 
     private void Edit_Click(object sender, RoutedEventArgs e)
     {

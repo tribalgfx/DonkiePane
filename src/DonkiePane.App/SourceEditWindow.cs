@@ -255,7 +255,7 @@ public sealed class SourceEditWindow : Window
     private static void ApplyStyle(TextBox box)
     {
         if (Application.Current?.TryFindResource("PaneTextBox") is System.Windows.Style style) box.Style = style;
-        box.Padding = new Thickness(6, 5, 6, 5);
+        box.Padding = new Thickness(12, 10, 12, 10);
     }
 
     private Button AddButton(string text, RoutedEventHandler click)

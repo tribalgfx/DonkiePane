@@ -15,7 +15,7 @@
         <ContextMenu x:Key="TaskMenu" x:Shared="False">
             <MenuItem Header="{l:T 'Belangrijk'}" IsCheckable="True" IsChecked="{Binding IsImportant, Mode=OneWay}" Click="ToggleImportant_Click"
                       Visibility="{Binding ShowStar, Converter={StaticResource BoolToVisibility}}" />
-            <MenuItem Header="{l:T 'Naam wijzigen'}" Click="Edit_Click" />
+            <MenuItem Header="{l:T 'Wijzigen'}" Click="Edit_Click" />
             <MenuItem Header="{l:T 'Deadline'}">
                 <MenuItem Header="{l:T 'Vandaag'}" Tag="today" Click="Due_Click" />
                 <MenuItem Header="{l:T 'Morgen'}" Tag="tomorrow" Click="Due_Click" />
@@ -122,11 +122,11 @@
             <Button x:Name="RefreshButton" Grid.Column="1" Style="{StaticResource GlyphButton}" Margin="4,0,0,0" Height="32" Width="32"
                     ToolTip="{l:T 'Nu verversen'}" Visibility="Collapsed" Click="Refresh_Click" Content="&#xE72C;" FontSize="13" />
 
-            <TextBox x:Name="NewTaskBox" Style="{StaticResource PaneTextBox}" Padding="28,6,8,6" KeyDown="NewTaskBox_KeyDown" />
+            <TextBox x:Name="NewTaskBox" Style="{StaticResource PaneTextBox}" Padding="30,12,16,12" KeyDown="NewTaskBox_KeyDown" />
             <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12"
                        Margin="11,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
                        IsHitTestVisible="False" Foreground="{DynamicResource PaneMutedText}" />
-            <TextBlock Text="{l:T 'Nieuwe taak toevoegen'}"
+            <TextBlock x:Name="NewTaskHint" Text="{l:T 'Nieuwe taak toevoegen'}"
                        Margin="33,0,0,0"
                        VerticalAlignment="Center"
                        IsHitTestVisible="False"

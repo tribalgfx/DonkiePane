@@ -258,7 +258,9 @@
         </Setter>
     </Style>
 
-    <!-- Invoerveld in een pane: afgerond, met een lichtere rand zodra je typt. -->
+    <!-- Invoerveld in een pane: afgerond, met een lichtere rand zodra je typt.
+         Padding geeft WPF zelf door aan PART_ContentHost; geen Margin="{TemplateBinding Padding}" erbij,
+         want dan telt de opvulling dubbel en staan cursor en tekst verder naar rechts dan bedoeld. -->
     <Style x:Key="PaneTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource PaneInputBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PaneInputBorder}" />
@@ -267,7 +269,7 @@
         <Setter Property="SelectionBrush" Value="{DynamicResource PaneCheck}" />
         <Setter Property="SelectionOpacity" Value="0.55" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="Padding" Value="8,6" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -276,7 +278,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                        <ScrollViewer x:Name="PART_ContentHost"
                                       VerticalAlignment="Center" Focusable="False"
                                       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                     </Border>
