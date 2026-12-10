@@ -144,6 +144,7 @@
   "Het persoonlijke API-token uit je dashboard.": "The personal API token from your dashboard.",
   "Het soort bron '{0}' bestaat al; deze is overgeslagen.": "The kind of source '{0}' already exists; this one was skipped.",
   "Het soort bron '{0}' is niet beschikbaar: de plug-in is niet geladen. Zet hem terug in de plugins-map.": "The kind of source '{0}' is not available: the plug-in is not loaded. Put it back in the plugins folder.",
+  "Het token van deze bron is even niet te lezen. DonkiePane probeert het later opnieuw.": "The token of this source can't be read right now. DonkiePane will try again later.",
   "Hoe vaak DonkiePane kijkt of er op een ander apparaat iets is veranderd. Wijzigingen die je in DonkiePane maakt, gaan direct weg.": "How often DonkiePane checks whether something changed on another device. Changes you make in DonkiePane are sent right away.",
   "Home Assistant (to-do lijsten)": "Home Assistant (to-do lists)",
   "Home Assistant accepteert het token niet (fout of ingetrokken). DonkiePane probeert het niet opnieuw, want na een paar mislukte pogingen kan Home Assistant je adres blokkeren. Maak een nieuw token en vul het in bij Instellingen.": "Home Assistant doesn't accept the token (wrong or revoked). DonkiePane won't try again, because Home Assistant may block your address after a few failed attempts. Create a new token and enter it in Settings.",

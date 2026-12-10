@@ -79,7 +79,6 @@ public sealed class FolderPaneView : UserControl
         _reloadTimer.Tick += (_, _) =>
         {
             _reloadTimer.Stop();
-            _cache.Clear(); // een gewijzigd bestand kan een ander icoon hebben
             if (_icons.FilterText.Length == 0) Reload();
         };
 
@@ -270,7 +269,9 @@ public sealed class FolderPaneView : UserControl
                 RecurseSubdirectories = true,
                 MaxRecursionDepth = 8,
                 IgnoreInaccessible = true,
-                AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
+                // Geen ReparsePoint: alle bestanden en mappen in OneDrive zijn dat. Een koppeling die in een kring loopt,
+                // stopt bij MaxRecursionDepth.
+                AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
             }))
             {
                 cancel.ThrowIfCancellationRequested();
@@ -299,12 +300,13 @@ public sealed class FolderPaneView : UserControl
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Attributes,
                 IncludeSubdirectories = false,
             };
-            FileSystemEventHandler changed = (_, _) => Dispatcher.InvokeAsync(ScheduleReload);
+            FileSystemEventHandler changed = (_, e) => Dispatcher.InvokeAsync(() => ScheduleReload(e.FullPath));
             _watcher.Created += changed;
             _watcher.Deleted += changed;
             _watcher.Changed += changed;
-            _watcher.Renamed += (_, _) => Dispatcher.InvokeAsync(ScheduleReload);
-            _watcher.Error += (_, _) => Dispatcher.InvokeAsync(() => { Watch(CurrentFolder); ScheduleReload(); });
+            _watcher.Renamed += (_, e) => Dispatcher.InvokeAsync(() => ScheduleReload(e.OldFullPath, e.FullPath));
+            // Gemiste meldingen: niet bekend wat er veranderde, dus alle iconen opnieuw.
+            _watcher.Error += (_, _) => Dispatcher.InvokeAsync(() => { _cache.Clear(); Watch(CurrentFolder); ScheduleReload(); });
             _watcher.EnableRaisingEvents = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
@@ -314,8 +316,10 @@ public sealed class FolderPaneView : UserControl
         }
     }
 
-    private void ScheduleReload()
+    private void ScheduleReload(params string[] changedPaths)
     {
+        // Alleen een gewijzigd bestand kan een ander icoon hebben; de rest uit het geheugen houden.
+        foreach (var path in changedPaths) _cache.Remove(path);
         _reloadTimer.Stop();
         _reloadTimer.Start();
     }

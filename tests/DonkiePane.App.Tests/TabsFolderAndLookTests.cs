@@ -213,6 +213,44 @@ public sealed class TabsFolderAndLookTests : TempData
     }
 
     [Fact]
+    public void Searching_also_looks_in_reparse_point_folders_and_stops_in_a_loop()
+    {
+        // Een junction staat hier voor OneDrive: daar is elk bestand en elke map een reparse point.
+        var root = Path.Combine(Dir, "Wolk");
+        var target = Path.Combine(Dir, "Echt");
+        Directory.CreateDirectory(root);
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(target, "Factuur mei.pdf"), "x");
+        string[] links = [Path.Combine(root, "gekoppeld"), Path.Combine(root, "kring")];
+        Junction(links[0], target);
+        Junction(links[1], root); // wijst naar zichzelf
+        try
+        {
+            var found = FolderPaneView.Search(root, "factuur", CancellationToken.None);
+
+            Assert.Contains(Path.Combine(root, "gekoppeld", "Factuur mei.pdf"), found);
+            Assert.InRange(found.Count, 1, 20); // de kring stopt bij de maximale diepte
+        }
+        finally
+        {
+            foreach (var link in links) Directory.Delete(link); // alleen de koppeling; het opruimen van de testmap struikelt erover
+        }
+    }
+
+    private static void Junction(string link, string target)
+    {
+        using var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+        })!;
+        mklink.StandardOutput.ReadToEnd();
+        mklink.WaitForExit();
+        Assert.True(Directory.Exists(link), "De junction is niet gemaakt.");
+    }
+
+    [Fact]
     public void A_missing_folder_shows_a_hint_instead_of_crashing()
     {
         OnStaThread(() =>

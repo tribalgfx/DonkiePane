@@ -61,7 +61,8 @@ public sealed class HomeAssistantSource : ITaskSource
                 Timeout = TimeSpan.FromSeconds(30),
                 MaxResponseContentBufferSize = PinnedHttp.MaxResponseBytes,
             };
-            _client = new HomeAssistantClient(_http, baseUri, () => context.Secrets.Get(HomeAssistantPlugin.TokenKey)!.Trim());
+            _client = new HomeAssistantClient(_http, baseUri, () => context.Secrets.Get(HomeAssistantPlugin.TokenKey)?.Trim()
+                ?? throw new SourceUnavailableException(SourceUnavailableException.TokenUnreadableMessage)); // tijdelijk: wijzigingen wachten
             _provider = new HomeAssistantTaskProvider(_client) { PollInterval = context.PollInterval };
         }
         catch (FormatException ex)

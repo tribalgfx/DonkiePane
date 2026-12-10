@@ -69,8 +69,9 @@ public sealed class RestTaskProvider(RestTasksClient client, TimeProvider? time 
     public async Task AddAsync(string listId, TaskItem task, CancellationToken ct = default)
     {
         var text = ValidText(task.Title);
-        // Eigen id: een herhaald verzoek maakt geen tweede taak. Daarom mag een mislukte poging één keer opnieuw.
-        var id = "dp-" + Guid.NewGuid().ToString("N")[..24];
+        // Eigen id, afgeleid van de taak: een herhaald verzoek maakt geen tweede taak, ook niet als de wachtrij hem
+        // later opnieuw stuurt. Daarom mag een mislukte poging hier ook één keer opnieuw.
+        var id = "dp-" + (string.IsNullOrEmpty(task.Id) ? Guid.NewGuid().ToString("N") : task.Id);
         await Write(async () =>
         {
             RestTask created;

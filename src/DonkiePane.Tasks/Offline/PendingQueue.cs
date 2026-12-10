@@ -12,7 +12,7 @@ public sealed class PendingOperation
     public string Kind { get; set; } = "";
     public string ListId { get; set; } = "";
 
-    /// <summary>De taak waar het om gaat. Bij een nieuwe taak is dit een tijdelijk id (<c>queued-…</c>) tot de bron er een gegeven heeft.</summary>
+    /// <summary>De taak waar het om gaat. Bij een nieuwe taak het id van DonkiePane, tot de bron hem een eigen id heeft gegeven.</summary>
     public string TaskId { get; set; } = "";
 
     /// <summary>De gewenste staat van de taak (bij toevoegen en wijzigen).</summary>

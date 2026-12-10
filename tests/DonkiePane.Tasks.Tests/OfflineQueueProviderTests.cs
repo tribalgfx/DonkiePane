@@ -147,13 +147,14 @@ public sealed class OfflineQueueProviderTests : IDisposable
         await queue.GetTasksAsync("L");
         _server.Online = false;
 
-        await queue.AddAsync("L", New("Nieuw")); // geen fout
+        var added = New("Nieuw");
+        await queue.AddAsync("L", added); // geen fout
 
         Assert.Equal(1, queue.PendingCount);
         Assert.True(File.Exists(QueueFile));
         var view = await queue.GetTasksAsync("L");
         Assert.Equal(["Nieuw", "Bestaand"], OpenTitles(view));
-        Assert.StartsWith("queued-", view.Single(t => t.Title == "Nieuw").Id);
+        Assert.Equal(added.Id, view.Single(t => t.Title == "Nieuw").Id); // hetzelfde id, zodat opnieuw versturen veilig is
         Assert.Single(_server.Server); // bij de bron is nog niets veranderd
     }
 
@@ -164,7 +165,8 @@ public sealed class OfflineQueueProviderTests : IDisposable
         var queue = Create();
         await queue.GetTasksAsync("L");
         _server.Online = false;
-        await queue.AddAsync("L", New("Nieuw"));
+        var added = New("Nieuw");
+        await queue.AddAsync("L", added);
         _server.Online = true;
 
         var view = await queue.GetTasksAsync("L");
@@ -172,19 +174,20 @@ public sealed class OfflineQueueProviderTests : IDisposable
         Assert.Equal(0, queue.PendingCount);
         Assert.Equal(2, _server.Server.Count);
         Assert.Equal(2, view.Count);
-        Assert.DoesNotContain(view, t => t.Id.StartsWith("queued-")); // de tijdelijke taak is vervangen door de echte
+        Assert.DoesNotContain(view, t => t.Id == added.Id); // de wachtende taak is vervangen door die van de bron
     }
 
 
     [Fact]
-    public async Task A_task_added_offline_can_be_ticked_off_by_its_temporary_id_after_it_was_sent()
+    public async Task A_task_added_offline_can_be_ticked_off_by_its_first_id_after_it_was_sent()
     {
         var queue = Create();
         await queue.GetTasksAsync("L");
         _server.Online = false;
-        await queue.AddAsync("L", New("Melk"));
-        var shown = (await queue.GetTasksAsync("L")).Single(); // het pane kent alleen het tijdelijke id
-        Assert.StartsWith("queued-", shown.Id);
+        var added = New("Melk");
+        await queue.AddAsync("L", added);
+        var shown = (await queue.GetTasksAsync("L")).Single(); // het pane kent alleen het id van DonkiePane
+        Assert.Equal(added.Id, shown.Id);
 
         _server.Online = true;
         await queue.GetTasksAsync("L"); // verstuurt de wachtrij (het pane gebruikt dit antwoord nog niet)

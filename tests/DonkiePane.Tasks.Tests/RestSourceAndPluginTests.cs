@@ -194,6 +194,23 @@ public sealed class RestSourceTests
     }
 
     [Fact]
+    public async Task A_token_that_cannot_be_read_for_a_moment_is_a_temporary_outage_not_a_crash()
+    {
+        var server = new FakeTasksServer();
+        var secrets = new MemorySecrets(new() { [RestTasksPlugin.TokenKey] = FakeTasksServer.ValidToken });
+        using var source = new RestTaskSource(
+            new SourceContext(new Dictionary<string, string> { [RestTasksPlugin.BaseUrlKey] = "https://dash.test" }, secrets, _ => Task.CompletedTask), server);
+        secrets.Clear(); // zoals een virusscanner die het bestand even vasthoudt: Get geeft dan null
+
+        // Tijdelijk, dus de wachtrij bewaart de wijziging in plaats van hem als fout terug te geven.
+        var ex = await Assert.ThrowsAsync<SourceUnavailableException>(
+            () => source.Provider.AddAsync(RestTaskProvider.ListId, new TaskItem { Title = "Melk halen" }));
+
+        Assert.Contains("token", ex.Message);
+        Assert.Empty(server.Requests);
+    }
+
+    [Fact]
     public void The_plugin_has_the_protocol_type_a_secret_token_and_an_optional_fingerprint()
     {
         var plugin = new RestTasksPlugin();

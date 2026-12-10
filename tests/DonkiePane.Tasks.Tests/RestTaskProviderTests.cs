@@ -197,6 +197,43 @@ public sealed class RestTaskProviderTests
         Assert.Equal([RestTaskProvider.ListId], f.Changed);
     }
 
+    /// <summary>De server slaat de taak op, maar het antwoord komt niet aan (bijv. een time-out).</summary>
+    private sealed class LostAnswers(HttpMessageHandler server, int lose) : DelegatingHandler(server)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var response = await base.SendAsync(request, ct);
+            if (request.Method != HttpMethod.Post || lose-- <= 0) return response;
+            response.Dispose();
+            throw new HttpRequestException("antwoord kwijt");
+        }
+    }
+
+    [Fact]
+    public async Task A_task_that_arrived_without_an_answer_is_not_added_twice_from_the_offline_queue()
+    {
+        var server = new FakeTasksServer();
+        var client = new RestTasksClient(new HttpClient(new LostAnswers(server, lose: 2)), new Uri("https://dash.test:4173/"), () => FakeTasksServer.ValidToken);
+        var dir = Path.Combine(Path.GetTempPath(), "DonkiePaneTests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var provider = new RestTaskProvider(client, new TestTime()) { PollInterval = TimeSpan.FromHours(1) };
+            using var queue = DonkiePane.Tasks.Offline.OfflineQueueProvider.Wrap(provider, new DonkiePane.Tasks.Offline.PendingQueueStore(Path.Combine(dir, "queue.json")));
+
+            await queue.AddAsync(RestTaskProvider.ListId, new TaskItem { Title = "Melk halen" }); // beide pogingen zonder antwoord
+            Assert.Equal(1, queue.PendingCount);
+
+            await queue.GetTasksAsync(RestTaskProvider.ListId); // verstuurt de wachtrij
+
+            Assert.Equal(0, queue.PendingCount);
+            Assert.Single(server.Tasks);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task Add_that_fails_on_the_network_is_repeated_once_with_the_same_id_without_a_double_task()
     {

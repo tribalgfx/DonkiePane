@@ -50,6 +50,9 @@ public class SourceUnavailableException(string message, Exception? inner = null)
 {
     public static string UnreadableMessage => Loc.T("De bron gaf een antwoord dat DonkiePane niet kan lezen. Staat het adres goed, en zit er geen inlogpagina tussen?");
 
+    /// <summary>Het bewaarde token is even niet te lezen (bijv. een virusscanner houdt het bestand vast).</summary>
+    public static string TokenUnreadableMessage => Loc.T("Het token van deze bron is even niet te lezen. DonkiePane probeert het later opnieuw.");
+
     /// <summary>Een fout bij het lezen van een antwoord (JSON van de verkeerde vorm, onmogelijke waarden).</summary>
     public static bool IsUnreadable(Exception ex) =>
         ex is System.Text.Json.JsonException or InvalidOperationException or FormatException

@@ -19,9 +19,9 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
     private readonly Dictionary<string, string> _notices = [];
     private readonly SemaphoreSlim _flushGate = new(1, 1);
 
-    // Offline toegevoegde taken die intussen bij de bron zijn aangekomen: tijdelijk id ("queued-…") → de taak zoals hij
-    // verstuurd is, en zodra bekend het echte id van de bron. Een pane dat de lijst nog niet opnieuw heeft gelezen,
-    // kent alleen het tijdelijke id; daarmee moet afvinken of verwijderen toch bij de goede taak uitkomen.
+    // Offline toegevoegde taken die intussen bij de bron zijn aangekomen: het id van DonkiePane → de taak zoals hij
+    // verstuurd is, en zodra bekend het id dat de bron hem gaf. Een pane dat de lijst nog niet opnieuw heeft gelezen,
+    // kent alleen het eerste id; daarmee moet afvinken of verwijderen toch bij de goede taak uitkomen.
     private readonly Dictionary<string, (TaskItem Sent, string? RealId)> _sentAdds = [];
 
     /// <summary>
@@ -93,7 +93,9 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
         {
             var queued = new TaskItem
             {
-                Id = "queued-" + Guid.NewGuid().ToString("N")[..16],
+                // Hetzelfde id als bij de eerste poging: misschien kwam die wel aan, en een bron die het id gebruikt
+                // (Tasks REST v1) maakt dan bij het versturen geen tweede taak.
+                Id = task.Id,
                 ListId = listId,
                 Title = task.Title,
                 DueDate = task.DueDate,

@@ -59,7 +59,8 @@ public sealed class RestTaskSource : ITaskSource
                 Timeout = TimeSpan.FromSeconds(30),
                 MaxResponseContentBufferSize = PinnedHttp.MaxResponseBytes,
             };
-            _client = new RestTasksClient(_http, baseUri, () => context.Secrets.Get(RestTasksPlugin.TokenKey)!.Trim());
+            _client = new RestTasksClient(_http, baseUri, () => context.Secrets.Get(RestTasksPlugin.TokenKey)?.Trim()
+                ?? throw new SourceUnavailableException(SourceUnavailableException.TokenUnreadableMessage)); // tijdelijk: wijzigingen wachten
             _provider = new RestTaskProvider(_client) { PollInterval = context.PollInterval };
         }
         catch (FormatException ex)
