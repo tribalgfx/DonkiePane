@@ -43,7 +43,7 @@ public sealed class PaneWindowTests
             var themeMenu = (MenuItem)window.FindName("ThemeMenu");
             Assert.Contains(transparency, themeMenu.Items.Cast<object>());
             Assert.Contains(pattern, themeMenu.Items.Cast<object>());
-            Assert.Equal(8, ((ContextMenu)((FrameworkElement)window.FindName("TitleBar")).ContextMenu).Items.Count);
+            Assert.Equal(9, ((ContextMenu)((FrameworkElement)window.FindName("TitleBar")).ContextMenu).Items.Count);
 
             // Een thema kiezen wist een eigen kleur en meldt de wijziging.
             pane.CustomColor = "#2F9E6B";
@@ -184,6 +184,33 @@ public sealed class PaneWindowTests
             Assert.Equal(ResizeMode.CanResize, window.ResizeMode);
             Assert.False(Maximizable());
             window.Close();
+        });
+    }
+
+    [Fact]
+    public void A_locked_pane_cannot_be_resized_and_the_menu_toggles_the_lock()
+    {
+        OnStaThread(() =>
+        {
+            var pane = new Pane { Title = "Test", IsLocked = true };
+            var window = new PaneWindow(pane);
+            var changed = 0;
+            window.PaneChanged += (_, _) => changed++;
+            var lockItem = (MenuItem)window.FindName("LockMenuItem");
+            var roll = (Button)window.FindName("RollButton");
+            ((ContextMenu)((FrameworkElement)window.FindName("TitleBar")).ContextMenu).RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+
+            Assert.True(lockItem.IsChecked);
+            Assert.Equal(ResizeMode.NoResize, window.ResizeMode);
+            roll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // oprollen
+            roll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // en weer uitrollen: nog steeds vast
+            Assert.Equal(ResizeMode.NoResize, window.ResizeMode);
+
+            lockItem.IsChecked = false; // zoals een klik op een aanvinkbaar menu-item
+            lockItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.False(pane.IsLocked);
+            Assert.Equal(ResizeMode.CanResize, window.ResizeMode);
+            Assert.Equal(3, changed);
         });
     }
 

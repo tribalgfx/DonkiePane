@@ -129,7 +129,7 @@ public sealed class TabTests
     [Fact]
     public void Detaching_the_first_tab_hands_the_window_to_the_next_one()
     {
-        var a = new Pane { Left = 100, Top = 200, Width = 300, Height = 250, IsRolledUp = true };
+        var a = new Pane { Left = 100, Top = 200, Width = 300, Height = 250, IsRolledUp = true, IsLocked = true };
         var b = new Pane();
         var c = new Pane();
         var layout = new Layout { Panes = [a, b, c] };
@@ -142,8 +142,9 @@ public sealed class TabTests
         Assert.Null(b.TabHost);
         Assert.Equal(b.Id, c.TabHost);
         Assert.Same(c, LayoutEditor.ActiveTabOf(layout, b));
-        Assert.Equal((100.0, 200.0, true), (b.Left, b.Top, b.IsRolledUp));
+        Assert.Equal((100.0, 200.0, true, true), (b.Left, b.Top, b.IsRolledUp, b.IsLocked));
         Assert.False(a.IsRolledUp);
+        Assert.False(a.IsLocked); // het losgemaakte tabblad sleep je weg
         Assert.Null(a.TabHost);
     }
 

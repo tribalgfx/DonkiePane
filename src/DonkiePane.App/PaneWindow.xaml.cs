@@ -651,6 +651,7 @@ public partial class PaneWindow : Window
     private void TitleMenu_Opened(object sender, RoutedEventArgs e)
     {
         BuildThemeMenu(); // "Zoals in Instellingen" noemt wat daar nu staat
+        LockMenuItem.IsChecked = Pane.IsLocked;
 
         // De panes waar dit pane een tabblad van kan worden; vers, want er kunnen er bij gekomen of weg zijn.
         MergeMenu.Items.Clear();
@@ -872,13 +873,16 @@ public partial class PaneWindow : Window
         // DragMove gooit als de knop al los is (komt voor bij aanraken en een pen).
         if (e.LeftButton != MouseButtonState.Pressed) return;
         var before = (Left, Top);
-        try
+        if (!Pane.IsLocked)
         {
-            DragMove(); // blokkeert tot de muis wordt losgelaten
-        }
-        catch (InvalidOperationException)
-        {
-            return;
+            try
+            {
+                DragMove(); // blokkeert tot de muis wordt losgelaten
+            }
+            catch (InvalidOperationException)
+            {
+                return;
+            }
         }
 
         // Niet verplaatst, dus een klik: bij "met een klik openen" gaat een opgerold pane even open (of weer dicht).
@@ -927,13 +931,20 @@ public partial class PaneWindow : Window
         var open = !Pane.IsRolledUp || _peekOpen;
         Body.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         Divider.Visibility = Body.Visibility;
-        ResizeMode = Pane.IsRolledUp ? ResizeMode.NoResize : ResizeMode.CanResize;
+        ResizeMode = Pane.IsRolledUp || Pane.IsLocked ? ResizeMode.NoResize : ResizeMode.CanResize;
         Height = open ? Pane.Height : TitleBarHeight;
         RollButton.Content = Pane.IsRolledUp ? "\uE70D" : "\uE70E"; // pijltje omlaag/omhoog
         RollButton.ToolTip = Pane.IsRolledUp ? Loc.T("Uitrollen") : Loc.T("Oprollen");
     }
 
     private void Roll_Click(object sender, RoutedEventArgs e) => ToggleRolledUp();
+
+    private void Lock_Click(object sender, RoutedEventArgs e)
+    {
+        Pane.IsLocked = LockMenuItem.IsChecked;
+        ApplyRolledUp(); // zet ook het vergroten aan of uit
+        PaneChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Is dit opgerolde pane nu even open?</summary>
     public bool IsPeekOpen => _peekOpen;

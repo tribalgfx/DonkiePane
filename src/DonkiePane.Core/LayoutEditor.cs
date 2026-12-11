@@ -217,7 +217,7 @@ public static class LayoutEditor
 
     /// <summary>
     /// Haalt een tabblad uit zijn venster: het krijgt een eigen venster, iets verschoven. Is het het pane van het venster
-    /// zelf, dan neemt het volgende tabblad dat venster (plek, grootte, opgerold) over. Geeft het pane dat nu het venster
+    /// zelf, dan neemt het volgende tabblad dat venster (plek, grootte, opgerold, vastgezet) over. Geeft het pane dat nu het venster
     /// met de overige tabbladen heeft, of <c>null</c> als er niets te doen was.
     /// </summary>
     public static Pane? DetachTab(Layout layout, Guid paneId, double offset = 30)
@@ -245,6 +245,7 @@ public static class LayoutEditor
             remaining.Width = host.Width;
             remaining.Height = host.Height;
             remaining.IsRolledUp = host.IsRolledUp;
+            remaining.IsLocked = host.IsLocked;
             remaining.Monitor = host.Monitor;
             remaining.ActiveTab = host.ActiveTab is { } active && active != remaining.Id && active != host.Id ? active : null;
             foreach (var tab in tabs.Skip(2)) tab.TabHost = remaining.Id;
@@ -256,6 +257,7 @@ public static class LayoutEditor
         pane.Width = remaining.Width;
         pane.Height = remaining.Height;
         pane.IsRolledUp = false;
+        pane.IsLocked = false; // je sleept het meteen weg
         pane.Monitor = remaining.Monitor;
         return remaining;
     }

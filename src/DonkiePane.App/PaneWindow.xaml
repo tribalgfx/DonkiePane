@@ -55,6 +55,7 @@
                     <Border.ContextMenu>
                         <ContextMenu Opened="TitleMenu_Opened">
                             <MenuItem Header="{l:T 'Naam wijzigen'}" Click="Rename_Click" />
+                            <MenuItem x:Name="LockMenuItem" Header="{l:T 'Vastzetten'}" IsCheckable="True" Click="Lock_Click" />
                             <!-- Alleen bij iconen- en mappanes; de opties komen uit BuildViewMenus. -->
                             <MenuItem x:Name="ViewMenu" Header="{l:T 'Weergave'}" />
                             <MenuItem x:Name="SortMenu" Header="{l:T 'Sorteren op'}" />

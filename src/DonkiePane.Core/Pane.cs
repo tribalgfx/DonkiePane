@@ -72,6 +72,9 @@ public sealed class Pane
     public double Height { get; set; } = 220;
     public bool IsRolledUp { get; set; }
 
+    /// <summary>Vastgezet: het pane is niet te verslepen of te vergroten, ook niet per ongeluk.</summary>
+    public bool IsLocked { get; set; }
+
     /// <summary>Het scherm (bijv. <c>\\.\DISPLAY2</c>) waar dit pane voor het laatst stond.</summary>
     public string? Monitor { get; set; }
 
