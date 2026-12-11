@@ -32,6 +32,7 @@ public partial class PaneWindow : Window
     private const int WM_NCHITTEST = 0x0084;
     private const int WM_SIZING = 0x0214;
     private const int WM_MOVING = 0x0216;
+    private const int WM_STYLECHANGING = 0x007C, GWL_STYLE = -16, WS_MAXIMIZEBOX = 0x00010000;
     private const int WMSZ_LEFT = 1, WMSZ_RIGHT = 2, WMSZ_TOP = 3, WMSZ_TOPLEFT = 4, WMSZ_TOPRIGHT = 5, WMSZ_BOTTOM = 6, WMSZ_BOTTOMLEFT = 7, WMSZ_BOTTOMRIGHT = 8;
     private const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14, HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
 
@@ -140,7 +141,12 @@ public partial class PaneWindow : Window
             UpdateBackdrop();
         };
         SourceInitialized += (_, _) =>
-            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(WndProc);
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+            // Zonder maximaliseerknop doet Snap niets: tegen de schermrand slepen maakt het pane niet meer schermvullend.
+            SetWindowLongPtr(hwnd, GWL_STYLE, (IntPtr)((long)GetWindowLongPtr(hwnd, GWL_STYLE) & ~WS_MAXIMIZEBOX));
+        };
         Loaded += (_, _) => UpdateBackdrop();
 
         _peekTimer.Tick += (_, _) => CheckPeekOpen();
@@ -713,6 +719,10 @@ public partial class PaneWindow : Window
                 _sizing = true;
                 SnapWhileDragging(lParam, (int)wParam);
                 break;
+            case WM_STYLECHANGING when (int)wParam == GWL_STYLE:
+                // WPF zet de maximaliseerknop terug als ResizeMode wijzigt (oprollen); STYLESTRUCT.styleNew staat op plek 4.
+                System.Runtime.InteropServices.Marshal.WriteInt32(lParam, 4, System.Runtime.InteropServices.Marshal.ReadInt32(lParam, 4) & ~WS_MAXIMIZEBOX);
+                break;
             case WM_NCHITTEST when ResizeMode != ResizeMode.NoResize:
                 var hit = ResizeHitTest(lParam);
                 if (hit != 0)
@@ -724,6 +734,12 @@ public partial class PaneWindow : Window
         }
         return IntPtr.Zero;
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
 
     /// <summary>Vergroten vanaf elke rand en hoek, zoals een gewoon venster (zonder zichtbaar handvat).</summary>
     private IntPtr ResizeHitTest(IntPtr lParam)

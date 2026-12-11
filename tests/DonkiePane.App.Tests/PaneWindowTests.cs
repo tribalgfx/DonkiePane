@@ -167,4 +167,26 @@ public sealed class PaneWindowTests
             Assert.Equal(Visibility.Collapsed, ((MenuItem)window.FindName("SortMenu")).Visibility);
         });
     }
+
+    [Fact]
+    public void A_pane_has_no_maximize_style_so_windows_snap_cannot_make_it_full_screen()
+    {
+        OnStaThread(() =>
+        {
+            var window = new PaneWindow(new Pane { Title = "Test" });
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+            bool Maximizable() => ((long)GetWindowLongPtr(hwnd, -16) & 0x00010000) != 0; // GWL_STYLE, WS_MAXIMIZEBOX
+            var roll = (Button)window.FindName("RollButton");
+
+            Assert.False(Maximizable());
+            roll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // oprollen: WPF zet de vensterstijl opnieuw
+            roll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // en weer uitrollen (weer vergrootbaar)
+            Assert.Equal(ResizeMode.CanResize, window.ResizeMode);
+            Assert.False(Maximizable());
+            window.Close();
+        });
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
 }
