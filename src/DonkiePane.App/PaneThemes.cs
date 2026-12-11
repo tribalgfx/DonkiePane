@@ -51,6 +51,19 @@ public static class PaneThemes
         new("groen", "Groen", "#151D18", "#3E7B57", "#F2C14E", PatternKind.Gingham, "#5FB080"),
         new("klassiek-rood", "Rood", "#201A1A", "#B3262D", "#F2C14E", PatternKind.Plaid, "#D8454D"),
         new("mosterd", "Mosterd", "#211C12", "#A8741A", "#FFE08A", PatternKind.Stripes, "#D9A441"),
+
+        // Dezelfde thema's als in Dockey, met dezelfde ID's (effen, zonder de kleurverlopen van de balk; een witte ster valt weg in lichte panes).
+        new("rookglas", "Rookglas", "#1C1E27", "#3A3F50", "#7CC4FF", PatternKind.Gingham, "#7CC4FF"),
+        new("glas", "Glas", "#4C5A74", "#6B7C9C", "#F2C14E", PatternKind.Plaid, "#A9B8D6"),
+        new("zwart", "Zwart", "#0B0B0D", "#2A2A30", "#F2C14E", PatternKind.Stripes, "#FFFFFF"),
+        new("wit", "Wit", "#2B2D33", "#F4F4F7", "#4A8FE7", PatternKind.Gingham, "#FFFFFF"),
+        new("middernacht", "Nacht", "#171637", "#3D3787", "#A3ADFF", PatternKind.Plaid, "#8C93F0"),
+        new("gloed", "Gloed", "#3A1838", "#B8502C", "#FFC27A", PatternKind.Stripes, "#E8814A"),
+        new("oceaan", "Oceaan", "#0B3550", "#0E6A80", "#6EE0F5", PatternKind.Gingham, "#6EE0F5"),
+        new("bos", "Bos", "#143226", "#2E6B4E", "#8BE3A8", PatternKind.Plaid, "#6FC48E"),
+        new("bloesem", "Bloesem", "#3A1830", "#F2C4DA", "#F06292", PatternKind.Gingham, "#F7A8CC"),
+        new("zand", "Zand", "#33261A", "#E6CFA6", "#E08A4A", PatternKind.Stripes, "#DCBE90"),
+        new("contrast", "Contrast", "#000000", "#FFEE00", "#FFEE00", PatternKind.Gingham, "#FFFFFF"),
     ];
 
     /// <summary>De stappen in het menu en in Instellingen: hoeveel procent doorzichtig (0 = massief).</summary>
@@ -100,14 +113,16 @@ public static class PaneThemes
         var opacity = pane.EffectiveOpacity(style.Opacity);
 
         if (!TryParseColor(pane.CustomColor, out var custom))
-            return new PaneLook(theme.Base, theme.Title, "#F5F0E8", theme.Title, theme.Accent, pattern, theme.PatternColor, opacity);
+        {
+            TryParseColor(theme.Title, out var title);
+            return new PaneLook(theme.Base, theme.Title, TitleTextOn(title), theme.Title, theme.Accent, pattern, theme.PatternColor, opacity);
+        }
 
         // Eigen kleur: de titelbalk krijgt die kleur, de achtergrond een donkere variant ervan.
-        var light = Luminance(custom) > 0.62;
         return new PaneLook(
             Base: Hex(Mix(custom, Colors.Black, 0.82)),
             Title: Hex(custom),
-            TitleText: light ? "#1B1C1E" : "#F5F0E8",
+            TitleText: TitleTextOn(custom),
             Check: Hex(Luminance(custom) < 0.2 ? Mix(custom, Colors.White, 0.5) : custom), // een bijna zwart vinkje valt weg
             Accent: theme.Accent,
             Pattern: pane.ShowPattern ? PatternKind.Gingham : PatternKind.None,
@@ -228,6 +243,9 @@ public static class PaneThemes
     public static string ToHex(Color color) => Hex(color);
 
     private static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+
+    /// <summary>Donkere titeltekst op een lichte titelbalk (Wit, Zand, een lichte eigen kleur), anders lichte.</summary>
+    private static string TitleTextOn(Color title) => Luminance(title) > 0.62 ? "#1B1C1E" : "#F5F0E8";
 
     /// <summary>Hoe licht een kleur oogt, van 0 (zwart) tot 1 (wit).</summary>
     private static double Luminance(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255.0;

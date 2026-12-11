@@ -135,4 +135,29 @@ public sealed class PaneThemesTests
         Assert.Equal(opacity, PaneThemes.OpacityFor(percent), 6);
         Assert.Equal(percent, PaneThemes.TransparencyPercent(opacity));
     }
+
+    [Fact]
+    public void The_themes_from_dockey_are_there()
+    {
+        string[] dockey = ["rookglas", "glas", "zwart", "wit", "middernacht", "gloed", "oceaan", "bos", "bloesem", "zand", "contrast"];
+        Assert.All(dockey, id => Assert.Equal(id, PaneThemes.Get(id).Id));
+        Assert.Equal(PaneThemes.All.Count, PaneThemes.All.Select(t => t.Id).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Every_theme_keeps_text_title_and_star_readable(bool light)
+    {
+        static double L(string hex) => PaneThemes.TryParseColor(hex, out var c) ? (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255 : throw new Exception(hex);
+        var ink = light ? "#1B1C1E" : "#F5F3EF"; // de tekst in het pane (zie Apply)
+
+        foreach (var theme in PaneThemes.All)
+        {
+            var look = PaneThemes.Resolve(new Pane { Theme = theme.Id }, light);
+            Assert.True(Math.Abs(L(ink) - L(look.Base)) > 0.55, $"{theme.Id}: tekst op de achtergrond");
+            Assert.True(Math.Abs(L(look.TitleText) - L(look.Title)) > 0.4, $"{theme.Id}: titel op de titelbalk");
+            if (!light) Assert.True(Math.Abs(L(look.Accent) - L(look.Base)) > 0.25, $"{theme.Id}: ster op de achtergrond"); // licht: de gele ster van de oude thema's is zo ontworpen
+        }
+    }
 }
