@@ -1,8 +1,11 @@
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DonkiePane.Tasks;
 
 namespace DonkiePane.App;
@@ -22,7 +25,14 @@ public partial class TasksView : UserControl
     private List<TaskItem> _tasks = [];
     private List<TaskRow> _openRows = [];
     private Point _dragStart;
+    private List<TaskRow> _completedRows = [];
     private int _reloadRound; // alleen op de UI-thread
+
+    // Verwijderen gaat pas echt naar de bron als "Ongedaan maken" voorbij is. Weghalen en later opnieuw toevoegen zou bij
+    // een gekoppelde bron alles kwijtraken wat DonkiePane niet kent (notities, plek, subtaken).
+    private readonly HashSet<string> _hidden = []; // niet tonen: wacht op verwijderen, of wordt net verwijderd
+    private readonly DispatcherTimer _undoTimer = new() { Interval = TimeSpan.FromSeconds(8) };
+    private TaskItem? _pendingDelete;
 
     public TasksView(ITaskProvider provider, string listId)
     {
@@ -31,16 +41,19 @@ public partial class TasksView : UserControl
         _listId = listId;
         RefreshButton.Visibility = provider is IRefreshableTaskProvider ? Visibility.Visible : Visibility.Collapsed;
 
+        _undoTimer.Tick += async (_, _) => await CommitDeleteAsync();
+
         Loaded += async (_, _) =>
         {
             _provider.ListChanged += Provider_ListChanged;
             _provider.StatusChanged += Provider_StatusChanged;
             await ReloadAsync();
         };
-        Unloaded += (_, _) =>
+        Unloaded += async (_, _) =>
         {
             _provider.ListChanged -= Provider_ListChanged;
             _provider.StatusChanged -= Provider_StatusChanged;
+            await CommitDeleteAsync(); // een ander tabblad of het pane is weg: er is geen knop meer om op te klikken
         };
     }
 
@@ -78,11 +91,19 @@ public partial class TasksView : UserControl
             return;
         }
         if (round != _reloadRound) return;
-        _tasks = tasks;
+        _tasks = tasks.Where(t => !_hidden.Contains(t.Id)).ToList();
 
-        var showStar = _provider.Capabilities.Importance;
-        _openRows = TaskOrdering.Ordered(_tasks).Select(t => new TaskRow(t, showStar)).ToList();
-        var completed = TaskOrdering.Completed(_tasks).Select(t => new TaskRow(t, showStar)).ToList();
+        // De regels worden vervangen; stond het toetsenbord op een taak, dan gaat het daarna weer daarheen.
+        if (Keyboard.FocusedElement is CheckBox check && RowOf(check) is { } focused && IsAncestorOf(check))
+        {
+            var inCompleted = _completedRows.Contains(focused);
+            var index = (inCompleted ? _completedRows : _openRows).IndexOf(focused);
+            _ = Dispatcher.InvokeAsync(() => FocusTask(inCompleted, focused.Task.Id, index), DispatcherPriority.Loaded);
+        }
+
+        var can = _provider.Capabilities;
+        _openRows = TaskOrdering.Ordered(_tasks).Select(t => new TaskRow(t, can.Importance, can.Planned)).ToList();
+        var completed = _completedRows = TaskOrdering.Completed(_tasks).Select(t => new TaskRow(t, can.Importance, can.Planned)).ToList();
 
         OpenList.ItemsSource = _openRows;
         CompletedList.ItemsSource = completed;
@@ -183,27 +204,51 @@ public partial class TasksView : UserControl
     private async void Due_Click(object sender, RoutedEventArgs e)
     {
         if (RowOf(sender) is not { } row || sender is not MenuItem { Tag: string choice }) return;
+        row.Task.DueDate = DateOf(choice);
+        await SaveAsync(row.Task);
+    }
+
+    private async void Planned_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is not { } row || sender is not MenuItem { Tag: string choice }) return;
+        row.Task.PlannedDate = DateOf(choice);
+        await SaveAsync(row.Task);
+    }
+
+    private static DateOnly? DateOf(string choice)
+    {
         var today = DueDates.Today;
-        row.Task.DueDate = choice switch
+        return choice switch
         {
             "today" => today,
             "tomorrow" => today.AddDays(1),
             "nextweek" => DueDates.NextWeek(today),
             _ => null,
         };
-        await SaveAsync(row.Task);
     }
 
     private async void Calendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (sender is not Calendar { SelectedDate: { } date } calendar || RowOf(calendar) is not { } row) return;
+        if (PickedDate(sender) is not var (row, date)) return;
+        row.Task.DueDate = date;
+        await SaveAsync(row.Task);
+    }
+
+    private async void PlannedCalendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (PickedDate(sender) is not var (row, date)) return;
+        row.Task.PlannedDate = date;
+        await SaveAsync(row.Task);
+    }
+
+    private static (TaskRow Row, DateOnly Date)? PickedDate(object? sender)
+    {
+        if (sender is not Calendar { SelectedDate: { } date } calendar || RowOf(calendar) is not { } row) return null;
 
         // De kalender houdt de muis vast; loslaten, anders is de volgende klik "weg".
         Mouse.Capture(null);
         CloseContextMenu(calendar);
-
-        row.Task.DueDate = DateOnly.FromDateTime(date);
-        await SaveAsync(row.Task);
+        return (row, DateOnly.FromDateTime(date));
     }
 
     private static void CloseContextMenu(DependencyObject element)
@@ -220,7 +265,123 @@ public partial class TasksView : UserControl
 
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
-        if (RowOf(sender) is { } row) await TryAsync(() => _provider.DeleteAsync(_listId, row.Task.Id));
+        if (RowOf(sender) is { } row) await DeleteAsync(row.Task);
+    }
+
+    // ---------- Verwijderen en ongedaan maken ----------
+
+    /// <summary>Haalt de taak uit beeld; de bron hoort het pas als "Ongedaan maken" voorbij is.</summary>
+    internal async Task DeleteAsync(TaskItem task)
+    {
+        var previous = CommitDeleteAsync(); // er is één taak tegelijk terug te halen
+        _pendingDelete = task;
+        _hidden.Add(task.Id);
+        _undoTimer.Start();
+        UndoText.Text = Loc.F("Verwijderd: {0}", task.Title);
+        UndoBar.Visibility = Visibility.Visible;
+        UIElementAutomationPeer.CreatePeerForElement(UndoText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        await ReloadAsync();
+        await previous;
+    }
+
+    private async void Undo_Click(object sender, RoutedEventArgs e) => await UndoDeleteAsync();
+
+    internal async Task UndoDeleteAsync()
+    {
+        if (TakePendingDelete() is not { } task) return;
+        _hidden.Remove(task.Id);
+        await ReloadAsync();
+        FocusTask(task.IsCompleted, task.Id, 0);
+    }
+
+    internal async Task CommitDeleteAsync()
+    {
+        if (TakePendingDelete() is not { } task) return;
+        await TryAsync(async () =>
+        {
+            try { await _provider.DeleteAsync(_listId, task.Id); }
+            finally { _hidden.Remove(task.Id); } // mislukt? dan hoort de taak weer in beeld
+        });
+    }
+
+    /// <summary>
+    /// Bij het afsluiten: verwijdert wat nog wachtte, los van de UI-thread zodat de app daar even op kan wachten.
+    /// <c>null</c> als er niets wachtte.
+    /// </summary>
+    internal Task? CommitDeleteOnExit() =>
+        TakePendingDelete() is { } task ? Task.Run(() => _provider.DeleteAsync(_listId, task.Id)) : null;
+
+    private TaskItem? TakePendingDelete()
+    {
+        var task = _pendingDelete;
+        _pendingDelete = null;
+        _undoTimer.Stop();
+        UndoBar.Visibility = Visibility.Collapsed;
+        return task;
+    }
+
+    // ---------- Toetsenbord ----------
+
+    /// <summary>
+    /// Toetsen op een taak. Spatie (afvinken), de pijltjes (andere taak) en de menutoets doet WPF zelf, omdat het
+    /// toetsenbord op het vinkje staat.
+    /// </summary>
+    private async void List_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.OriginalSource is not CheckBox || RowOf(e.OriginalSource) is not { } row) return;
+        var alt = Keyboard.Modifiers == ModifierKeys.Alt;
+        switch (e.Key == Key.System ? e.SystemKey : e.Key)
+        {
+            case Key.Delete:
+                e.Handled = true;
+                await DeleteAsync(row.Task);
+                break;
+            case Key.F2 or Key.Enter:
+                e.Handled = true;
+                row.IsEditing = true;
+                break;
+            case Key.Up when alt:
+                e.Handled = true;
+                await MoveByKeyAsync(row, up: true);
+                break;
+            case Key.Down when alt:
+                e.Handled = true;
+                await MoveByKeyAsync(row, up: false);
+                break;
+        }
+    }
+
+    protected override async void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || _pendingDelete is null || e.Key != Key.Z || Keyboard.Modifiers != ModifierKeys.Control) return;
+        e.Handled = true;
+        await UndoDeleteAsync();
+    }
+
+    /// <summary>Eén plek omhoog of omlaag, langs de buur van hetzelfde niveau (een subtaak blijft onder zijn hoofdtaak).</summary>
+    internal async Task MoveByKeyAsync(TaskRow row, bool up)
+    {
+        if (!_provider.Capabilities.Reorder || row.IsCompleted) return;
+        var siblings = _openRows.Where(r => r.Task.ParentId == row.Task.ParentId).ToList();
+        var neighbor = siblings.ElementAtOrDefault(siblings.IndexOf(row) + (up ? -1 : 1));
+        if (neighbor is null) return;
+        var index = _openRows.IndexOf(neighbor) + (up ? 0 : 1);
+        await TryAsync(() => _provider.MoveAsync(_listId, row.Task.Id, index));
+    }
+
+    /// <summary>Zet het toetsenbord op deze taak; is hij weg, dan op wat er nu op zijn plek staat.</summary>
+    private void FocusTask(bool completed, string taskId, int index)
+    {
+        var (list, rows) = completed ? (CompletedList, _completedRows) : (OpenList, _openRows);
+        var found = rows.FindIndex(r => r.Task.Id == taskId);
+        if (found < 0) found = Math.Min(index, rows.Count - 1);
+        list.UpdateLayout(); // de regels zijn net vervangen en bestaan anders nog niet
+        if (found >= 0 && list.ItemContainerGenerator.ContainerFromIndex(found) is ContentPresenter { ContentTemplate: { } template } presenter
+            && template.FindName("Check", presenter) is CheckBox check)
+            check.Focus();
+        else
+            NewTaskBox.Focus();
     }
 
     // ---------- Wijzigen (de tekst van de taak) ----------
@@ -241,8 +402,11 @@ public partial class TasksView : UserControl
 
     private async void Editor_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await EndEditAsync(sender, commit: true);
-        else if (e.Key == Key.Escape) await EndEditAsync(sender, commit: false);
+        if (e.Key is not (Key.Enter or Key.Escape) || RowOf(sender) is not { } row) return;
+        e.Handled = true;
+        var saving = EndEditAsync(sender, commit: e.Key == Key.Enter);
+        FocusTask(row.IsCompleted, row.Task.Id, 0); // verder met het toetsenbord waar je was
+        await saving;
     }
 
     private async void Editor_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) =>

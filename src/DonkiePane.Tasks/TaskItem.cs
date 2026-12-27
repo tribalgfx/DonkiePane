@@ -23,6 +23,9 @@ public sealed class TaskItem
     public TaskImportance Importance { get; set; }
     public DateOnly? DueDate { get; set; }
 
+    /// <summary>De dag waarop je de taak wilt doen, los van de deadline. Alleen bij bronnen met <see cref="TaskProviderCapabilities.Planned"/>.</summary>
+    public DateOnly? PlannedDate { get; set; }
+
     /// <summary>Volgorde binnen de open taken; lager = hoger in de lijst. To Do kent dit niet, dus dit blijft lokaal.</summary>
     public double SortOrder { get; set; }
 

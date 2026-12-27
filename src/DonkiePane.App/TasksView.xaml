@@ -30,6 +30,20 @@
                 <Separator />
                 <MenuItem Header="{l:T 'Geen deadline'}" Tag="none" Click="Due_Click" />
             </MenuItem>
+            <MenuItem Header="{l:T 'Gepland'}" Visibility="{Binding ShowPlanned, Converter={StaticResource BoolToVisibility}}">
+                <MenuItem Header="{l:T 'Vandaag'}" Tag="today" Click="Planned_Click" />
+                <MenuItem Header="{l:T 'Morgen'}" Tag="tomorrow" Click="Planned_Click" />
+                <MenuItem Header="{l:T 'Volgende week'}" Tag="nextweek" Click="Planned_Click" />
+                <MenuItem Header="{l:T 'Kies datum'}">
+                    <MenuItem StaysOpenOnClick="True">
+                        <MenuItem.Header>
+                            <Calendar SelectedDatesChanged="PlannedCalendar_SelectedDatesChanged" />
+                        </MenuItem.Header>
+                    </MenuItem>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{l:T 'Geen geplande dag'}" Tag="none" Click="Planned_Click" />
+            </MenuItem>
             <Separator />
             <MenuItem Header="{l:T 'Verwijderen'}" Click="Delete_Click" />
         </ContextMenu>
@@ -49,8 +63,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <CheckBox Grid.Column="0" VerticalAlignment="Top" Margin="0,1,10,0"
-                              Focusable="False"
+                    <!-- Het vinkje is de plek waar het toetsenbord op een taak staat (zie List_KeyDown). -->
+                    <CheckBox x:Name="Check" Grid.Column="0" VerticalAlignment="Top" Margin="0,1,10,0"
+                              Focusable="True" FocusVisualStyle="{StaticResource PaneFocusVisual}"
+                              AutomationProperties.Name="{Binding SpokenText}"
                               IsChecked="{Binding IsCompleted, Mode=OneWay}"
                               Click="Complete_Click" />
 
@@ -62,6 +78,7 @@
                         <TextBox x:Name="Editor"
                                  Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"
                                  Style="{StaticResource PaneTextBox}"
+                                 AutomationProperties.Name="{l:T 'Wijzigen'}"
                                  KeyDown="Editor_KeyDown"
                                  LostKeyboardFocus="Editor_LostKeyboardFocus"
                                  IsVisibleChanged="Editor_IsVisibleChanged" />
@@ -109,6 +126,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Nieuwe taak -->
@@ -120,9 +138,10 @@
 
             <!-- Verversen: alleen bij een bron die van buiten kan veranderen (niet bij lokale taken). -->
             <Button x:Name="RefreshButton" Grid.Column="1" Style="{StaticResource GlyphButton}" Margin="4,0,0,0" Height="32" Width="32"
-                    ToolTip="{l:T 'Nu verversen'}" Visibility="Collapsed" Click="Refresh_Click" Content="&#xE72C;" FontSize="13" />
+                    ToolTip="{l:T 'Nu verversen'}" Visibility="Collapsed" Click="Refresh_Click"
+                    Focusable="True" FocusVisualStyle="{StaticResource PaneFocusVisual}" Content="&#xE72C;" FontSize="13" />
 
-            <TextBox x:Name="NewTaskBox" Style="{StaticResource PaneTextBox}" Padding="30,12,16,12" KeyDown="NewTaskBox_KeyDown" />
+            <TextBox x:Name="NewTaskBox" TabIndex="0" Style="{StaticResource PaneTextBox}" AutomationProperties.Name="{l:T 'Nieuwe taak toevoegen'}" Padding="30,12,16,12" KeyDown="NewTaskBox_KeyDown" />
             <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12"
                        Margin="11,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
                        IsHitTestVisible="False" Foreground="{DynamicResource PaneMutedText}" />
@@ -144,11 +163,12 @@
             </TextBlock>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="6,0,6,10">
                 <ItemsControl x:Name="OpenList"
                               ItemTemplate="{StaticResource TaskTemplate}"
                               Background="Transparent"
+                              Focusable="False" KeyboardNavigation.TabNavigation="Once" KeyDown="List_KeyDown"
                               AllowDrop="True"
                               DragOver="OpenList_DragOver"
                               Drop="OpenList_Drop" />
@@ -158,14 +178,28 @@
                            Foreground="{DynamicResource PaneMutedText}"
                            Text="{l:T 'Geen open taken.'}" />
 
-                <Expander x:Name="CompletedExpander" Margin="2,8,0,0" Foreground="{DynamicResource PaneMutedText}">
-                    <ItemsControl x:Name="CompletedList" ItemTemplate="{StaticResource TaskTemplate}" />
+                <Expander x:Name="CompletedExpander" Focusable="False" Margin="2,8,0,0" Foreground="{DynamicResource PaneMutedText}">
+                    <ItemsControl x:Name="CompletedList" ItemTemplate="{StaticResource TaskTemplate}"
+                                  Focusable="False" KeyboardNavigation.TabNavigation="Once" KeyDown="List_KeyDown" />
                 </Expander>
             </StackPanel>
         </ScrollViewer>
 
+        <!-- Net verwijderd: nog even terug te halen. -->
+        <Border x:Name="UndoBar" Grid.Row="2" Visibility="Collapsed" Padding="10,2,6,2" Background="{DynamicResource PaneHover}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource GlyphButton}" Width="Auto" FontFamily="{StaticResource UiFont}"
+                        Foreground="{DynamicResource PaneAccentLine}" Focusable="True" FocusVisualStyle="{StaticResource PaneFocusVisual}"
+                        AutomationProperties.Name="{l:T 'Ongedaan maken'}" Click="Undo_Click">
+                    <TextBlock Text="{l:T 'Ongedaan maken'}" Margin="8,0" />
+                </Button>
+                <TextBlock x:Name="UndoText" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource PaneText}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+
         <!-- Melding van de bron: geen verbinding, niet ingelogd, ... Verborgen als alles goed gaat. -->
-        <Border x:Name="StatusBar" Grid.Row="2" Visibility="Collapsed" Padding="10,6"
+        <Border x:Name="StatusBar" Grid.Row="3" Visibility="Collapsed" Padding="10,6"
                 Background="#33000000">
             <TextBlock x:Name="StatusText" FontSize="11" TextWrapping="Wrap"
                        Foreground="{DynamicResource PaneOverdue}" />

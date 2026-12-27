@@ -70,6 +70,10 @@ account (as far as I could check; Google doesn't ask for one when you turn on th
 5. In DonkiePane: **Settings → Tasks → Task sources → Add → Google Tasks**, fill in the client ID and secret and choose
    **Sign in to Google**. You only enter your password at Google itself, in your browser.
 
+Google keeps two dates per task, and so does DonkiePane: the **due date** (Google's *deadline*) and the **planned** day (the
+date you see on the task in Google Calendar). Dates you set with DonkiePane 0.5.12 or older are planned days at Google and
+show up as such. Google doesn't allow a deadline on a repeating task; you then get Google's error message.
+
 A Workspace administrator can block external apps. If you get a message with `403`, ask the administrator to allow
 the client (Admin console → Security → API controls).
 

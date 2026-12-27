@@ -7,7 +7,14 @@ namespace DonkiePane.Tasks;
 /// staan ze alleen in het pane); bij een gekoppelde bron nooit: de lijst blijft daar staan.
 /// </param>
 /// <param name="Reorder">Kunnen taken verplaatst worden? Zo niet, dan sorteert DonkiePane zelf en is slepen uit.</param>
-public sealed record TaskProviderCapabilities(bool Importance, bool PaneOwnsTasks, bool Reorder = true);
+public sealed record TaskProviderCapabilities(bool Importance, bool PaneOwnsTasks, bool Reorder = true)
+{
+    /// <summary>
+    /// Kent de bron naast de deadline een geplande dag? Google Taken wel. Geen parameter van de constructor: plug-ins
+    /// die tegen een oudere versie gebouwd zijn, zouden die dan niet meer vinden.
+    /// </summary>
+    public bool Planned { get; init; }
+}
 
 /// <summary>Verbinding met de bron, bijvoorbeeld "geen verbinding". <see cref="Message"/> is <c>null</c> als alles goed gaat.</summary>
 public sealed record TaskProviderStatus(string ListId, bool IsOnline, string? Message);

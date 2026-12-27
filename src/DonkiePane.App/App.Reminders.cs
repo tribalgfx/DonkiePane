@@ -6,7 +6,7 @@ using Forms = System.Windows.Forms;
 
 namespace DonkiePane.App;
 
-/// <summary>Een melding bij het icoon bij de klok voor open taken met een deadline van vandaag.</summary>
+/// <summary>Een melding bij het icoon bij de klok voor open taken met een deadline of geplande dag van vandaag.</summary>
 public partial class App
 {
     private static readonly TimeSpan FirstReminderCheck = TimeSpan.FromMinutes(1);
@@ -28,7 +28,7 @@ public partial class App
     }
 
     /// <summary>
-    /// Kijkt in elk takenpane naar open taken met de deadline van vandaag. Over elke taak komt hooguit één melding per
+    /// Kijkt in elk takenpane naar open taken voor vandaag (deadline of geplande dag). Over elke taak komt hooguit één melding per
     /// dag, ook na opnieuw starten. Een bron die niet bereikbaar is, slaan we over: het pane zelf toont die fout al.
     /// </summary>
     private async Task CheckDueTasksAsync()
@@ -72,7 +72,7 @@ public partial class App
 
             _balloonClicked = () => { if (_panesHidden) ShowAllPanes(); };
             _trayIcon.ShowBalloonTip(10_000,
-                titles.Count == 1 ? Loc.T("Deadline vandaag") : Loc.F("{0} taken met een deadline vandaag", titles.Count),
+                titles.Count == 1 ? Loc.T("Taak voor vandaag") : Loc.F("{0} taken voor vandaag", titles.Count),
                 DueReminders.Body(titles, Loc.T("en nog {0}")),
                 Forms.ToolTipIcon.Info);
         }

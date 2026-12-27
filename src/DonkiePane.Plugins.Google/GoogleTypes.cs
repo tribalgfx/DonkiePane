@@ -32,10 +32,26 @@ public sealed class GoogleTaskDto
     [JsonPropertyName("etag")] public string? Etag { get; set; }
     [JsonPropertyName("title")] public string? Title { get; set; }
     [JsonPropertyName("status")] public string? Status { get; set; }
+
+    /// <summary>De geplande dag, niet de deadline (zo noemt Google het zelf ook).</summary>
     [JsonPropertyName("due")] public string? Due { get; set; }
+    [JsonPropertyName("deadline")] public GoogleDeadline? Deadline { get; set; }
     [JsonPropertyName("completed")] public string? Completed { get; set; }
     [JsonPropertyName("position")] public string? Position { get; set; }
     [JsonPropertyName("updated")] public string? Updated { get; set; }
     [JsonPropertyName("parent")] public string? Parent { get; set; }
     [JsonPropertyName("deleted")] public bool? Deleted { get; set; }
+}
+
+public sealed class GoogleDeadline
+{
+    [JsonPropertyName("date")] public GoogleDate? Date { get; set; }
+}
+
+/// <summary>Een datum in drie getallen; Google laat 0 toe voor "onbekend".</summary>
+public sealed class GoogleDate
+{
+    [JsonPropertyName("year")] public int Year { get; set; }
+    [JsonPropertyName("month")] public int Month { get; set; }
+    [JsonPropertyName("day")] public int Day { get; set; }
 }

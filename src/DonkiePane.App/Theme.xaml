@@ -41,6 +41,17 @@
     <SolidColorBrush x:Key="MenuText" Color="#FFF3F3F3" />
     <SolidColorBrush x:Key="MenuHighlight" Color="#1AFFFFFF" />
 
+    <!-- Waar het toetsenbord staat (alleen zichtbaar als je het toetsenbord gebruikt). -->
+    <Style x:Key="PaneFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-4" RadiusX="6" RadiusY="6" StrokeThickness="2" Stroke="{DynamicResource PaneAccentLine}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Vinkje: een rondje, zoals in Microsoft To Do; aangevinkt krijgt het de themakleur. -->
     <Style TargetType="CheckBox">
         <Setter Property="Focusable" Value="False" />
@@ -159,7 +170,7 @@
                         <ToggleButton Content="{TemplateBinding Header}"
                                       Foreground="{TemplateBinding Foreground}"
                                       IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                      Focusable="False" Cursor="Hand">
+                                      FocusVisualStyle="{StaticResource PaneFocusVisual}" Cursor="Hand">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="4,4,8,4"
@@ -236,6 +247,8 @@
         <Setter Property="Height" Value="26" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="False" />
+        <!-- Het icoon zelf zegt een schermlezer niets; de tooltip wel. -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
         <Setter Property="Foreground" Value="{DynamicResource PaneMutedText}" />
         <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
         <Setter Property="FontSize" Value="12" />

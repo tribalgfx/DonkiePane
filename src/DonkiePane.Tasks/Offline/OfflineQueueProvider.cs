@@ -39,7 +39,15 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
         _inner = inner;
         _store = store;
         _time = time ?? TimeProvider.System;
-        _operations = store.Load().Operations;
+        var pending = store.Load();
+        _operations = pending.Operations;
+        if (pending.Version < 2 && inner.Capabilities.Planned)
+        {
+            // Bewaard door een oudere versie, die de geplande dag als deadline bijhield: anders zou versturen de
+            // geplande dag bij de bron wissen en er een deadline van maken.
+            foreach (var task in _operations.Select(o => o.Task).OfType<TaskItem>())
+                (task.PlannedDate, task.DueDate) = (task.DueDate, null);
+        }
 
         inner.ListChanged += OnInnerListChanged;
         inner.StatusChanged += OnInnerStatusChanged;
@@ -99,6 +107,7 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
                 ListId = listId,
                 Title = task.Title,
                 DueDate = task.DueDate,
+                PlannedDate = task.PlannedDate,
                 Importance = task.Importance,
                 SortOrder = task.SortOrder,
                 CreatedAt = _time.GetUtcNow(),
@@ -292,6 +301,7 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
             CompletedAt = task.CompletedAt,
             Importance = task.Importance,
             DueDate = task.DueDate,
+            PlannedDate = task.PlannedDate,
             SortOrder = task.SortOrder,
             CreatedAt = task.CreatedAt,
             UpdatedAt = task.UpdatedAt,
@@ -343,6 +353,7 @@ public class OfflineQueueProvider : ITaskProvider, IDisposable
         to.IsCompleted = from.IsCompleted;
         to.CompletedAt = from.CompletedAt;
         to.DueDate = from.DueDate;
+        to.PlannedDate = from.PlannedDate;
         to.Importance = from.Importance;
     }
 

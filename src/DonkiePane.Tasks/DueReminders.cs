@@ -1,11 +1,11 @@
 namespace DonkiePane.Tasks;
 
-/// <summary>Welke taken een melding krijgen omdat hun deadline vandaag is.</summary>
+/// <summary>Welke taken een melding krijgen omdat ze voor vandaag zijn.</summary>
 public static class DueReminders
 {
-    /// <summary>Open taken met als deadline precies <paramref name="today"/>, in de volgorde van de lijst.</summary>
+    /// <summary>Open taken met als deadline of geplande dag precies <paramref name="today"/>, in de volgorde van de lijst.</summary>
     public static IReadOnlyList<TaskItem> DueToday(IEnumerable<TaskItem> tasks, DateOnly today) =>
-        TaskOrdering.Ordered(tasks.ToList()).Where(t => !t.IsCompleted && t.DueDate == today).ToList();
+        TaskOrdering.Ordered(tasks.ToList()).Where(t => !t.IsCompleted && (t.DueDate == today || t.PlannedDate == today)).ToList();
 
     /// <summary>
     /// De tekst onder de melding: de titels onder elkaar, hooguit <paramref name="max"/>; wat er niet meer bij past,

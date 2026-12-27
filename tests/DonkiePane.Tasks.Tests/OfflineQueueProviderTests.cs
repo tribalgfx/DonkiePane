@@ -15,7 +15,7 @@ internal class InMemoryTasks : ITaskProvider
     /// <summary>Dit overkomt de eerstvolgende schrijfactie (en daarna niet meer).</summary>
     public Exception? NextFailure { get; set; }
 
-    public TaskProviderCapabilities Capabilities { get; } = new(false, false, false);
+    public TaskProviderCapabilities Capabilities { get; init; } = new(false, false, false);
     public event EventHandler<string>? ListChanged;
     public event EventHandler<TaskProviderStatus>? StatusChanged;
 
@@ -105,6 +105,33 @@ internal sealed class InMemoryRefreshable : InMemoryTasks, IRefreshableTaskProvi
 
 public sealed class OfflineQueueProviderTests : IDisposable
 {
+    /// <summary>Een oudere versie bewaarde de geplande dag van Google als deadline; die mag geen echte deadline worden.</summary>
+    [Theory]
+    [InlineData(1, true, false)]
+    [InlineData(2, true, true)]
+    [InlineData(1, false, true)] // een bron zonder geplande dag: het was al een deadline
+    public async Task A_date_queued_by_an_older_version_stays_a_planned_date(int version, bool planned, bool staysDeadline)
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var store = new PendingQueueStore(Path.Combine(Path.GetTempPath(), "donkiepane-tests", Guid.NewGuid().ToString("N"), "queue.json"));
+        store.Save(new PendingQueueData
+        {
+            Version = version,
+            Operations = [new() { Kind = PendingOperation.Add, ListId = "L", TaskId = "x", Task = new TaskItem { Id = "x", ListId = "L", Title = "X", DueDate = day } }],
+        });
+        var inner = new InMemoryTasks { Capabilities = new(false, false, false) { Planned = planned } };
+        await inner.GetTasksAsync("L");
+        inner.Online = false;
+
+        using (var queue = OfflineQueueProvider.Wrap(inner, store))
+        {
+            var task = Assert.Single(await queue.GetTasksAsync("L"));
+            Assert.Equal(staysDeadline ? day : null, task.DueDate);
+            Assert.Equal(staysDeadline ? null : day, task.PlannedDate);
+        }
+        Directory.Delete(Path.GetDirectoryName(store.FilePath)!, recursive: true);
+    }
+
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "DonkiePaneTests", Guid.NewGuid().ToString("N"));
     private readonly InMemoryTasks _server = new();
     private readonly List<TaskProviderStatus> _statuses = [];

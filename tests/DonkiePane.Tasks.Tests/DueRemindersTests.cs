@@ -17,9 +17,10 @@ public sealed class DueRemindersTests
             new TaskItem { Id = "4", Title = "Al klaar", DueDate = Today, IsCompleted = true },
             new TaskItem { Id = "5", Title = "Geen deadline" },
             new TaskItem { Id = "6", Title = "Ook vandaag", DueDate = Today, SortOrder = 1 },
+            new TaskItem { Id = "7", Title = "Vandaag gepland", PlannedDate = Today, DueDate = Today.AddDays(5), SortOrder = 3 },
         };
 
-        Assert.Equal(["6", "1"], DueReminders.DueToday(tasks, Today).Select(t => t.Id)); // in de volgorde van de lijst
+        Assert.Equal(["6", "1", "7"], DueReminders.DueToday(tasks, Today).Select(t => t.Id)); // in de volgorde van de lijst
     }
 
     [Fact]

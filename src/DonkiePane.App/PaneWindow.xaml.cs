@@ -175,6 +175,13 @@ public partial class PaneWindow : Window
     /// <summary>Laat de inhoud los (voor het sluiten), zodat een ander venster hem kan tonen.</summary>
     public void ReleaseContent() => Body.Content = null;
 
+    /// <summary>Zet het toetsenbord in de inhoud van dit pane.</summary>
+    public void FocusContent()
+    {
+        Activate();
+        if (!Body.IsKeyboardFocusWithin) Body.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
     /// <summary>Zet het venster op de plek en grootte uit de indeling (na samenvoegen of losmaken van tabbladen).</summary>
     public void ApplyPaneBounds()
     {

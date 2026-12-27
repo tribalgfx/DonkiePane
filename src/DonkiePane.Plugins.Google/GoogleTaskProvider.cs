@@ -9,8 +9,8 @@ namespace DonkiePane.Plugins.Google;
 /// schrijft wijzigingen direct terug. Elke 60 seconden wordt gekeken of er buiten
 /// DonkiePane iets is veranderd (bijv. op je telefoon).
 ///
-/// Google Taken kent geen "belangrijk" en geen tijdstip bij een deadline; die velden
-/// worden dus genegeerd (zie <see cref="Capabilities"/>).
+/// Google Taken kent geen "belangrijk" en geeft geen tijdstippen door; die velden worden dus genegeerd (zie
+/// <see cref="Capabilities"/>). Naast de deadline kent Google een geplande dag (het veld <c>due</c>).
 /// </summary>
 public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableTaskProvider, IDisposable
 {
@@ -21,7 +21,7 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
     private readonly CancellationTokenSource _stop = new();
     private Task? _poller;
 
-    public TaskProviderCapabilities Capabilities { get; } = new(Importance: false, PaneOwnsTasks: false);
+    public TaskProviderCapabilities Capabilities { get; } = new(Importance: false, PaneOwnsTasks: false) { Planned = true };
 
     /// <summary>Hoe vaak er gekeken wordt of een lijst buiten DonkiePane is gewijzigd.</summary>
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(60);
@@ -52,7 +52,7 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
 
     public async Task AddAsync(string listId, TaskItem task, CancellationToken ct = default)
     {
-        await client.InsertAsync(listId, task.Title, task.DueDate, ct);
+        await client.InsertAsync(listId, task.Title, task.PlannedDate, task.DueDate, ct);
         ListChanged?.Invoke(this, listId);
     }
 
@@ -80,8 +80,10 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
                     patch["completed"] = null;
                 }
             }
+            if (current is null || task.PlannedDate != current.PlannedDate)
+                patch["due"] = task.PlannedDate is { } planned ? GoogleTasksClient.DueString(planned) : null;
             if (current is null || task.DueDate != current.DueDate)
-                patch["due"] = task.DueDate is { } due ? GoogleTasksClient.DueString(due) : null;
+                patch["deadline"] = task.DueDate is { } deadline ? GoogleTasksClient.DeadlineJson(deadline) : null;
 
             if (patch.Count == 0) continue; // alleen "belangrijk" of volgorde veranderd: Google kent dat niet
             await client.PatchAsync(task.ListId, task.Id, patch, ct);
@@ -174,7 +176,7 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
         var dtos = await client.ListTasksAsync(listId, ct);
         var tasks = Map(listId, dtos);
         var signature = string.Join('\n', dtos.Select(d =>
-            $"{d.Id}|{d.Etag}|{d.Updated}|{d.Position}|{d.Status}|{d.Due}|{d.Title}"));
+            $"{d.Id}|{d.Etag}|{d.Updated}|{d.Position}|{d.Status}|{d.Due}|{ParseDeadline(d.Deadline)}|{d.Title}"));
         lock (_lock)
         {
             _cache[listId] = tasks;
@@ -216,7 +218,8 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
                 Title = d.Title ?? "",
                 IsCompleted = completed,
                 CompletedAt = completed ? ParseTime(d.Completed) ?? updated : null,
-                DueDate = ParseDate(d.Due),
+                DueDate = ParseDeadline(d.Deadline),
+                PlannedDate = ParseDate(d.Due),
                 SortOrder = completed ? 0 : order.TryGetValue(d.Id, out var position) ? position : next++, // bijv. een subtaak van een subtaak
                 CreatedAt = updated, // Google geeft geen aanmaakdatum
                 UpdatedAt = updated,
@@ -229,6 +232,12 @@ public sealed class GoogleTaskProvider(GoogleTasksClient client) : IRefreshableT
     private static DateOnly? ParseDate(string? due) =>
         due is { Length: >= 10 } && DateOnly.TryParseExact(due[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? date
+            : null;
+
+    /// <summary>Een onvolledige of onmogelijke datum telt als geen deadline.</summary>
+    private static DateOnly? ParseDeadline(GoogleDeadline? deadline) =>
+        deadline?.Date is { Year: >= 1 and <= 9999, Month: >= 1 and <= 12, Day: >= 1 } d && d.Day <= DateTime.DaysInMonth(d.Year, d.Month)
+            ? new DateOnly(d.Year, d.Month, d.Day)
             : null;
 
     private static DateTimeOffset? ParseTime(string? value) =>

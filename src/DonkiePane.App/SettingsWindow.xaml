@@ -695,7 +695,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Style="{StaticResource Label}" Text="{l:T 'Melding bij taken met een deadline van vandaag'}" />
+                                <TextBlock Style="{StaticResource Label}" Text="{l:T 'Melding bij taken voor vandaag'}" />
                                 <TextBlock Style="{StaticResource Hint}"
                                            Text="{l:T 'Kort na het starten en daarna elk kwartier kijkt DonkiePane in je takenpanes. Over elke taak krijg je hooguit één melding per dag.'}" />
                             </StackPanel>

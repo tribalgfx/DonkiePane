@@ -37,8 +37,8 @@ public sealed class GoogleTaskProviderTests
         public void Dispose() => Provider.Dispose();
     }
 
-    private static object Item(string id, string title, string position, string status = "needsAction", string? due = null, string? completed = null) =>
-        new { id, title, position, status, due, completed, updated = "2026-11-10T08:00:00.000Z", etag = "e-" + id };
+    private static object Item(string id, string title, string position, string status = "needsAction", string? due = null, string? completed = null, object? deadline = null) =>
+        new { id, title, position, status, due, deadline, completed, updated = "2026-11-10T08:00:00.000Z", etag = "e-" + id };
 
     [Fact]
     public async Task Open_tasks_follow_Googles_order_and_completed_ones_are_marked()
@@ -56,7 +56,8 @@ public sealed class GoogleTaskProviderTests
 
         Assert.Equal(["a", "b", "c"], TaskOrdering.Ordered(tasks).Select(t => t.Id));
         var third = tasks.Single(t => t.Id == "c");
-        Assert.Equal(new DateOnly(2026, 11, 20), third.DueDate);
+        Assert.Equal(new DateOnly(2026, 11, 20), third.PlannedDate); // "due" is bij Google de geplande dag
+        Assert.Null(third.DueDate);
         Assert.Equal("L1", third.ListId);
         Assert.Equal("c", third.ExternalId);
         var done = Assert.Single(TaskOrdering.Completed(tasks));
@@ -136,15 +137,47 @@ public sealed class GoogleTaskProviderTests
     }
 
     [Fact]
-    public async Task Setting_and_clearing_the_due_date()
+    public async Task The_deadline_is_read_and_written_apart_from_the_planned_date()
+    {
+        using var f = new Fixture();
+        f.Remote = [Item("a", "A", "1", due: "2026-11-20T00:00:00.000Z", deadline: new { date = new { year = 2026, month = 11, day = 30 } })];
+        var task = (await f.Provider.GetTasksAsync("L1")).Single();
+        Assert.Equal(new DateOnly(2026, 11, 30), task.DueDate);
+        Assert.Equal(new DateOnly(2026, 11, 20), task.PlannedDate);
+
+        task.DueDate = new DateOnly(2026, 12, 1);
+        await f.Provider.UpdateAsync([task]);
+        task.DueDate = null;
+        await f.Provider.UpdateAsync([task]);
+
+        var writes = f.Writes.Select(w => JsonNode.Parse(w.Body!)!.AsObject()).ToList();
+        Assert.All(writes, w => Assert.Equal(["deadline"], w.Select(p => p.Key))); // de geplande dag blijft ongemoeid
+        Assert.Equal("""{"date":{"year":2026,"month":12,"day":1}}""", writes[0]["deadline"]!.ToJsonString());
+        Assert.Null(writes[1]["deadline"]); // null wist hem
+    }
+
+    [Theory]
+    [InlineData(0, 11, 30)]
+    [InlineData(2026, 0, 0)]
+    [InlineData(2026, 2, 30)]
+    public async Task An_incomplete_deadline_counts_as_none(int year, int month, int day)
+    {
+        using var f = new Fixture();
+        f.Remote = [Item("a", "A", "1", deadline: new { date = new { year, month, day } })];
+
+        Assert.Null((await f.Provider.GetTasksAsync("L1")).Single().DueDate);
+    }
+
+    [Fact]
+    public async Task Setting_and_clearing_the_planned_date()
     {
         using var f = new Fixture();
         f.Remote = [Item("a", "A", "1", due: "2026-11-20T00:00:00.000Z")];
         var task = (await f.Provider.GetTasksAsync("L1")).Single();
 
-        task.DueDate = new DateOnly(2026, 12, 1);
+        task.PlannedDate = new DateOnly(2026, 12, 1);
         await f.Provider.UpdateAsync([task]);
-        task.DueDate = null;
+        task.PlannedDate = null;
         await f.Provider.UpdateAsync([task]);
 
         var writes = f.Writes.ToList();
@@ -191,7 +224,7 @@ public sealed class GoogleTaskProviderTests
     {
         using var f = new Fixture();
 
-        await f.Provider.AddAsync("L1", new TaskItem { Title = "Nieuw", DueDate = new DateOnly(2026, 11, 20) });
+        await f.Provider.AddAsync("L1", new TaskItem { Title = "Nieuw", PlannedDate = new DateOnly(2026, 11, 20) });
 
         var post = Assert.Single(f.Writes);
         Assert.Equal(HttpMethod.Post, post.Method);

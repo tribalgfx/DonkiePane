@@ -70,6 +70,10 @@ betaalaccount (voor zover ik heb kunnen nagaan; Google vraagt er bij het aanzett
 5. In DonkiePane: **Instellingen → Taken → Takenbronnen → Toevoegen → Google Taken**, vul client-ID en secret in en kies
    **Inloggen bij Google**. Je wachtwoord vul je alleen bij Google zelf in, in je browser.
 
+Google bewaart per taak twee datums, en DonkiePane dus ook: de **deadline** en de **geplande** dag (de dag waarop de taak in
+Google Agenda staat). Datums die je met DonkiePane 0.5.12 of ouder hebt gezet, zijn bij Google geplande dagen en staan er ook
+zo bij. Bij een herhalende taak staat Google geen deadline toe; je krijgt dan de foutmelding van Google te zien.
+
 Een Workspace-beheerder kan externe apps blokkeren. Krijg je een melding met `403`, vraag de beheerder dan de
 client toe te staan (Admin-console → Beveiliging → API-controles).
 

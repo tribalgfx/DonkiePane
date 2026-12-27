@@ -79,6 +79,7 @@ public partial class App
         {
             var overlay = new RaiseOverlayWindow();
             overlay.Dismissed += (_, _) => EndRaise();
+            overlay.EnterRequested += (_, _) => FocusNextPane(null);
             _raiseOverlays.Add(overlay);
         }
         for (var i = 0; i < _raiseOverlays.Count; i++)
@@ -92,6 +93,15 @@ public partial class App
         DesktopLayer.BeginRaise(windows);
         if (_raiseOverlays.Count > 0) DesktopLayer.Activate(_raiseOverlays[0]); // zodat Esc en wegklikken werken
         _hotkeys?.Register(EscapeHotkeyId, 0, VK_ESCAPE);
+    }
+
+    /// <summary>Zet het toetsenbord in het volgende pane (F6), of in het eerste vanuit het gedimde vlak. Opgerolde panes tellen niet mee.</summary>
+    private void FocusNextPane(PaneWindow? current, bool back = false)
+    {
+        var windows = _windows.Where(w => !w.IsClosed && w.IsVisible && (w == current || !w.Pane.IsRolledUp)).ToList();
+        if (windows.Count == 0) return;
+        var index = current is null ? 0 : windows.IndexOf(current) + (back ? -1 : 1);
+        windows[(index + windows.Count) % windows.Count].FocusContent();
     }
 
     private void EndRaise()

@@ -23,7 +23,8 @@ public sealed class PendingOperation
 
 public sealed class PendingQueueData
 {
-    public int Version { get; set; } = 1;
+    /// <summary>Versie 1 kende geen geplande dag: bij Google stond die toen in <see cref="TaskItem.DueDate"/>.</summary>
+    public int Version { get; set; } = 2;
     public List<PendingOperation> Operations { get; set; } = [];
 }
 

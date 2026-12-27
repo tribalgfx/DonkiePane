@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using DonkiePane.Core;
 using DonkiePane.Shell;
@@ -316,6 +317,12 @@ public partial class App : Application
             if (!LayoutEditor.ActivateTab(_layout, tab.Id)) return;
             RefreshTabs(window);
             SaveLayout();
+        };
+        window.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.F6) return;
+            e.Handled = true;
+            FocusNextPane(window, back: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
         };
         window.TabDetachRequested += (_, tab) => DetachTab(tab, followCursor: System.Windows.Forms.Control.MouseButtons == System.Windows.Forms.MouseButtons.Left);
         window.MergeRequested += (_, target) => MergeIntoWindow(window.ActivePane, target, wholeWindow: false);
@@ -775,6 +782,17 @@ public partial class App : Application
         return icon;
     }
 
+    /// <summary>
+    /// Taken waarvoor "Ongedaan maken" nog openstond, alsnog verwijderen. Hooguit een paar tellen wachten: lukt het niet
+    /// op tijd, dan staat de taak er de volgende keer weer.
+    /// </summary>
+    private void CommitPendingDeletes()
+    {
+        var deletes = _contents.Values.OfType<TasksView>().Select(v => v.CommitDeleteOnExit()).OfType<Task>().ToArray();
+        try { Task.WaitAll(deletes, TimeSpan.FromSeconds(3)); }
+        catch (AggregateException) { } // geweigerd door de bron: de taak blijft staan
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _exited = true;
@@ -793,6 +811,7 @@ public partial class App : Application
         SaveLayout();
         StopUpdateChecks();
         StopDueReminders();
+        CommitPendingDeletes();
         _dimTimer?.Stop();
         StopWatchingDisplays();
         _watchTimer?.Stop();

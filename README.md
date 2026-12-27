@@ -19,7 +19,8 @@ Panes on your Windows desktop for your shortcuts and your tasks. With a calm loo
   - Home Assistant (to-do lists)
   - a service of your own that speaks the Tasks REST v1 protocol
 
-  What you do offline is kept and sent later. See [docs/Sources.md](docs/Sources.md). Tasks due today give a notification next to the clock (once per task per day; can be turned off in Settings).
+  What you do offline is kept and sent later. See [docs/Sources.md](docs/Sources.md). Tasks for today give a notification next to the clock (once per task per day; can be turned off in Settings). Deleted a task by accident? **Undo** stays at the bottom of the pane for a few seconds (or press Ctrl+Z).
+- **Tasks from the keyboard.** Tab goes to the tasks and the arrow keys move between them. Space checks off, Enter or F2 edits, Delete deletes, Alt+Up/Down reorders and the menu key opens the menu. With the panes brought to the front, Tab takes you into the first pane; F6 and Shift+F6 go to the next and previous pane.
 - **Folder panes.** A pane that shows the contents of a folder of your choice (New folder pane in the menu next to the clock). Double-click a folder to look inside, Backspace goes back; typing searches that folder and the folders below it.
 - **Tabs.** Drag a pane by its title bar onto the title bar of another pane and hold for a moment: it becomes a tab. Pull a tab out of the title bar to detach it again. Files you hold over a tab open that tab.
 - **Rules.** New files on the desktop go straight to the right pane, by extension, by name or because they are a folder (Settings → Rules). What is already in the Inbox can be sorted there in one go.

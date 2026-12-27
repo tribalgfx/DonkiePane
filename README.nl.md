@@ -19,7 +19,8 @@ Vakken (panes) op je Windows-bureaublad voor je snelkoppelingen en je taken. Met
   - Home Assistant (to-do lijsten)
   - een eigen dienst via het protocol Tasks REST v1
 
-  Wat je offline doet wordt bewaard en later verstuurd. Zie [docs/Bronnen.md](docs/Bronnen.md). Bij taken met een deadline van vandaag krijg je een melding bij de klok (hooguit één per taak per dag; uit te zetten in Instellingen).
+  Wat je offline doet wordt bewaard en later verstuurd. Zie [docs/Bronnen.md](docs/Bronnen.md). Bij taken voor vandaag krijg je een melding bij de klok (hooguit één per taak per dag; uit te zetten in Instellingen). Per ongeluk een taak verwijderd? Onderin het pane staat nog een paar tellen **Ongedaan maken** (of druk op Ctrl+Z).
+- **Taken met het toetsenbord.** Met Tab ga je naar de taken en met de pijltjes van taak naar taak. Spatie vinkt af, Enter of F2 wijzigt, Delete verwijdert, Alt+pijl omhoog/omlaag verplaatst en de menutoets opent het menu. Heb je de panes naar voren gehaald, dan ga je met Tab het eerste pane in; F6 en Shift+F6 gaan naar het volgende en vorige pane.
 - **Mappanes.** Een pane dat de inhoud van een map naar keuze toont (Nieuw mappane in het menu bij de klok). Dubbelklik op een map om erin te kijken, Backspace gaat terug; typen zoekt in die map en de mappen eronder.
 - **Tabbladen.** Sleep een pane aan zijn titelbalk op de titelbalk van een ander pane en houd even vast: het wordt een tabblad. Trek een tabblad uit de titelbalk om het weer los te maken. Bestanden die je boven een tabblad houdt, openen dat tabblad.
 - **Regels.** Nieuwe bestanden op het bureaublad gaan meteen naar het juiste pane, op extensie, naam of omdat het een map is (Instellingen → Regels). Wat al in de Inbox staat, kun je daar in één keer laten indelen.

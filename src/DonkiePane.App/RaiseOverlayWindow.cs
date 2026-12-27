@@ -16,6 +16,9 @@ internal sealed class RaiseOverlayWindow : Window
     /// <summary>Er is op het vlak geklikt of Esc ingedrukt.</summary>
     public event EventHandler? Dismissed;
 
+    /// <summary>Tab of F6: met het toetsenbord de panes in.</summary>
+    public event EventHandler? EnterRequested;
+
     public RaiseOverlayWindow()
     {
         WindowStyle = WindowStyle.None;
@@ -37,6 +40,7 @@ internal sealed class RaiseOverlayWindow : Window
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) Dismissed?.Invoke(this, EventArgs.Empty);
+            else if (e.Key is Key.Tab or Key.F6) EnterRequested?.Invoke(this, EventArgs.Empty);
         };
     }
 

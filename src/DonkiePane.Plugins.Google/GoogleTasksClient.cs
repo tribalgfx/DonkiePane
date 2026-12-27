@@ -50,10 +50,11 @@ public sealed class GoogleTasksClient(HttpClient http, Func<bool, CancellationTo
         return result;
     }
 
-    public async Task<GoogleTaskDto> InsertAsync(string listId, string title, DateOnly? due, CancellationToken ct = default)
+    public async Task<GoogleTaskDto> InsertAsync(string listId, string title, DateOnly? due, DateOnly? deadline = null, CancellationToken ct = default)
     {
         var body = new JsonObject { ["title"] = title };
         if (due is { } d) body["due"] = DueString(d);
+        if (deadline is { } end) body["deadline"] = DeadlineJson(end);
         var json = await SendAsync(HttpMethod.Post, $"lists/{Uri.EscapeDataString(listId)}/tasks", body, ct);
         return Parse<GoogleTaskDto>(json) is { Id.Length: > 0 } task ? task : throw new TaskProviderException(Loc.T("Google Taken gaf een leeg antwoord."));
     }
@@ -79,6 +80,9 @@ public sealed class GoogleTasksClient(HttpClient http, Func<bool, CancellationTo
 
     /// <summary>Google bewaart bij <c>due</c> alleen de datum; het tijdstip wordt genegeerd.</summary>
     public static string DueString(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + "T00:00:00.000Z";
+
+    public static JsonObject DeadlineJson(DateOnly date) =>
+        new() { ["date"] = new JsonObject { ["year"] = date.Year, ["month"] = date.Month, ["day"] = date.Day } };
 
     private static string TaskUrl(string listId, string taskId) =>
         $"lists/{Uri.EscapeDataString(listId)}/tasks/{Uri.EscapeDataString(taskId)}";
